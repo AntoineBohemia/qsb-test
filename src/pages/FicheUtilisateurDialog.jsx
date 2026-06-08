@@ -100,24 +100,25 @@ export default function FicheUtilisateurDialog({ user, onClose }) {
             </section>
           </div>
         </div>
-        <div style={{ padding: '16px 24px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ padding: '16px 24px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken, display: 'flex', alignItems: 'center' }}>
+          {isEdit && actif && !confirmDisable && (
+            <button onClick={() => setConfirmDisable(true)} style={{ height: 34, padding: '0 14px', borderRadius: T.rSm, border: '1px solid #d64a40', background: 'transparent', font: `500 13px/1 ${T.font}`, color: '#d64a40', cursor: 'pointer' }}>Désactiver le compte</button>
+          )}
+          {isEdit && actif && confirmDisable && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ font: `400 12px/1.3 ${T.font}`, color: '#d64a40' }}>Confirmer ?</span>
+              <button onClick={() => { setActif(false); setConfirmDisable(false); }} style={{ height: 30, padding: '0 10px', borderRadius: T.rSm, border: '1px solid #d64a40', background: '#d64a40', color: '#fff', font: `500 12px/1 ${T.font}`, cursor: 'pointer' }}>Oui</button>
+              <button onClick={() => setConfirmDisable(false)} style={{ height: 30, padding: '0 10px', borderRadius: T.rSm, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `500 12px/1 ${T.font}`, color: T.ink2, cursor: 'pointer' }}>Non</button>
+            </div>
+          )}
+          {isEdit && !actif && (
+            <button onClick={() => setActif(true)} style={{ height: 34, padding: '0 14px', borderRadius: T.rSm, border: `1px solid ${T.accent}`, background: 'transparent', font: `500 13px/1 ${T.font}`, color: T.accentText, cursor: 'pointer' }}>Réactiver</button>
+          )}
+          <div style={{ flex: 1 }} />
+          <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={onClose} style={{ height: 38, padding: '0 16px', borderRadius: T.rMd, cursor: 'pointer', background: T.cardBg, color: T.ink2, border: `1px solid ${T.borderInput}`, font: `500 14px/1 ${T.font}` }}>Annuler</button>
             <button onClick={() => { if (validate()) onClose(); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 18px', borderRadius: T.rMd, cursor: 'pointer', background: T.accent, color: T.onAccent, border: `1px solid ${T.accent}`, font: `600 14px/1 ${T.font}` }}><Icon name="check" size={16} />Enregistrer</button>
           </div>
-          {isEdit && actif && (
-            <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${T.borderSubtle}` }}>
-              {!confirmDisable ? (
-                <button onClick={() => setConfirmDisable(true)} style={{ height: 34, padding: '0 14px', borderRadius: T.rSm, border: '1px solid #d64a40', background: 'transparent', font: `500 13px/1 ${T.font}`, color: '#d64a40', cursor: 'pointer' }}>Désactiver le compte</button>
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: '#fef2f2', borderRadius: T.rMd }}>
-                  <span style={{ font: `400 13px/1.3 ${T.font}`, color: '#d64a40', flex: 1 }}>Les accès seront révoqués. Données conservées.</span>
-                  <button onClick={() => setConfirmDisable(false)} style={{ height: 30, padding: '0 10px', borderRadius: T.rSm, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `500 12px/1 ${T.font}`, color: T.ink2, cursor: 'pointer' }}>Annuler</button>
-                  <button onClick={() => { setActif(false); setConfirmDisable(false); }} style={{ height: 30, padding: '0 10px', borderRadius: T.rSm, border: '1px solid #d64a40', background: '#d64a40', color: '#fff', font: `500 12px/1 ${T.font}`, cursor: 'pointer' }}>Confirmer</button>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>
