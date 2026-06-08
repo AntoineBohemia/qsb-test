@@ -1,0 +1,13 @@
+/* ================================================================
+   QSB.sys — Design System · global stylesheet entry point
+   ================================================================
+   Consumers link THIS file only. It is a manifest of @imports;
+   no rules live here directly. Order: fonts → tokens → primitives.
+   ---------------------------------------------------------------- */
+
+@import url('./tokens/fonts.css');
+@import url('./tokens/colors.css');
+@import url('./tokens/typography.css');
+@import url('./tokens/spacing.css');
+@import url('./tokens/elevation.css');
+@import url('./tokens/base.css');

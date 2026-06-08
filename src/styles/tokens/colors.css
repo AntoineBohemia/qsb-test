@@ -1,0 +1,112 @@
+/* QSB.sys — Color tokens
+   ================================================================
+   Foundation: zinc-family neutrals (near-black sidebar, soft gray
+   workspace) + a single custom lime-green brand accent (#9cc33d).
+   Semantic / category colors are borrowed from a Tailwind-style
+   palette (blue / orange / purple / red) and used sparingly as
+   data-encoding dots and financial signals.
+   ---------------------------------------------------------------- */
+
+:root {
+  /* ---- Brand: QSB lime-green --------------------------------- */
+  --green-50:  #f5f9ea;
+  --green-100: #e9f1cd;
+  --green-200: #d6e6a6;   /* soft pill background (e.g. "Structure Bois") */
+  --green-300: #bfd877;
+  --green-400: #aacd54;
+  --green-500: #9cc33d;   /* ★ PRIMARY brand green — buttons, progress, active */
+  --green-600: #82a82f;   /* hover / pressed, legible green text */
+  --green-700: #688526;
+  --green-800: #51681f;
+  --green-900: #41521d;   /* deep olive — logo lower block */
+  --green-olive: #b0bf41; /* logo upper block (yellow-olive) */
+
+  /* ---- Neutrals: zinc ---------------------------------------- */
+  --white:    #ffffff;
+  --zinc-50:  #fafafa;
+  --zinc-100: #f4f4f5;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-600: #52525b;
+  --zinc-700: #3f3f46;
+  --zinc-800: #27272a;   /* sidebar active pill */
+  --zinc-900: #18181b;   /* sidebar background, primary text */
+  --zinc-950: #09090b;
+
+  /* Workspace canvas is a hair cooler than zinc-50 */
+  --gray-50:  #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+
+  /* ---- Semantic / category hues (Tailwind-ish) --------------- */
+  --blue-400:   #60a5fa;   /* category: Achats / Sous-traitance */
+  --blue-500:   #3b82f6;
+  --orange-400: #fb923c;   /* category: Heures / Production */
+  --orange-500: #f97316;
+  --purple-400: #a78bfa;   /* category: Frais / Déplacements */
+  --purple-500: #8b5cf6;
+  --red-400:    #f87171;   /* over-budget / negative écart */
+  --red-500:    #ef4444;
+
+  /* Warning (amber/orange) — alerts & "à vérifier" states */
+  --warn-50:  #fff7ed;
+  --warn-100: #ffedd5;
+  --warn-200: #fed7aa;
+  --warn-500: #f59e0b;
+  --warn-600: #ea580c;
+  --warn-700: #c2410c;
+
+  /* ================================================================
+     SEMANTIC ALIASES  — prefer these in components
+     ================================================================ */
+
+  /* Brand */
+  --brand:            var(--green-500);
+  --brand-hover:      var(--green-600);
+  --brand-soft:       var(--green-200);
+  --brand-soft-bg:    var(--green-100);
+  --brand-tint:       var(--green-50);
+  --on-brand:         var(--white);
+
+  /* Surfaces */
+  --surface-app:      var(--gray-50);     /* main workspace canvas */
+  --surface-card:     var(--white);       /* cards, panels, inputs-on-card */
+  --surface-sunken:   var(--gray-50);     /* input fields, table zebra */
+  --surface-sidebar:  var(--zinc-900);    /* near-black rail */
+  --surface-sidebar-active: var(--zinc-800);
+  --surface-hover:    var(--zinc-100);    /* row / item hover on light */
+
+  /* Text */
+  --text-primary:     var(--zinc-900);
+  --text-secondary:   var(--zinc-600);
+  --text-muted:       var(--zinc-400);
+  --text-on-brand:    var(--white);
+  --text-link:        var(--green-600);
+  --text-sidebar:     var(--zinc-400);    /* idle nav label */
+  --text-sidebar-active: var(--white);
+  --text-eyebrow:     var(--zinc-500);    /* UPPERCASE section labels */
+
+  /* Borders & rings */
+  --border-default:   var(--zinc-200);
+  --border-subtle:    var(--zinc-100);
+  --border-strong:    var(--zinc-300);
+  --border-input:     var(--zinc-200);
+  --ring:             var(--green-500);
+  --ring-offset:      var(--white);
+
+  /* Financial / status signals */
+  --positive:         var(--green-600);   /* favourable margin, paid */
+  --negative:         var(--red-400);     /* over budget, écart */
+  --warning-text:     var(--warn-700);
+  --warning-bg:       var(--warn-50);
+  --warning-border:   var(--warn-200);
+  --warning-accent:   var(--orange-500);
+
+  /* Data-category dots */
+  --cat-achats:       var(--blue-400);
+  --cat-heures:       var(--orange-400);
+  --cat-frais:        var(--purple-400);
+  --cat-recettes:     var(--green-500);
+}

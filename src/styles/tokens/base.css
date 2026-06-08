@@ -1,0 +1,45 @@
+/* QSB.sys — Base element styles & light reset
+   ================================================================
+   Minimal, opinionated base so cards/kits inherit the right font,
+   colors and box model. Components stay self-contained otherwise.
+   ---------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font: var(--font-body);
+  color: var(--text-primary);
+  background: var(--surface-app);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
+
+a { color: var(--text-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button { font-family: inherit; }
+
+::selection { background: color-mix(in oklab, var(--brand) 30%, transparent); }
+
+/* Money / metric helper — tabular figures */
+.num {
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: var(--font-feature-numeric);
+}
+
+/* Custom scrollbar — quiet, light */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--zinc-300);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--zinc-400); background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }

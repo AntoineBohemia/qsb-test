@@ -1,0 +1,30 @@
+/* QSB.sys — Elevation, shadows, transitions
+   ================================================================
+   Elevation is whisper-quiet. Cards rest on a 1px zinc-200 border
+   plus a barely-there shadow; KPI cards lift a touch more on hover.
+   No coloured glows, no heavy drop shadows.
+   ---------------------------------------------------------------- */
+
+:root {
+  /* Shadows */
+  --shadow-none: none;
+  --shadow-xs:   0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-sm:   0 1px 2px rgba(24, 24, 27, 0.05), 0 1px 3px rgba(24, 24, 27, 0.04);
+  --shadow-md:   0 2px 4px rgba(24, 24, 27, 0.05), 0 4px 12px rgba(24, 24, 27, 0.06);
+  --shadow-lg:   0 8px 24px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(24, 24, 27, 0.05);
+  --shadow-overlay: 0 16px 48px rgba(24, 24, 27, 0.16), 0 4px 12px rgba(24, 24, 27, 0.08);
+
+  /* Focus ring (brand) */
+  --focus-ring: 0 0 0 2px var(--ring-offset), 0 0 0 4px color-mix(in oklab, var(--brand) 55%, transparent);
+
+  /* Inset for sunken inputs */
+  --shadow-inset: inset 0 1px 2px rgba(24, 24, 27, 0.04);
+
+  /* Motion — subtle, quick, ease-out. No bounce. */
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);      /* @kind other */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);    /* @kind other */
+  --duration-fast:   120ms;                          /* @kind other */
+  --duration-normal: 180ms;                          /* @kind other */
+  --duration-slow:   260ms;                          /* @kind other */
+  --transition-base: all var(--duration-normal) var(--ease-standard);
+}

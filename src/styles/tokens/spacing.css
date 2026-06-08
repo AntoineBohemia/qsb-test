@@ -1,0 +1,49 @@
+/* QSB.sys — Spacing tokens
+   ================================================================
+   4px base grid. The UI is dense: cards pad at 20-24px, form rows
+   gap at 16-20px, inline icon+label gaps at 8-10px.
+   ---------------------------------------------------------------- */
+
+:root {
+  --space-0:   0;
+  --space-px:  1px;
+  --space-0-5: 2px;
+  --space-1:   4px;
+  --space-1-5: 6px;
+  --space-2:   8px;
+  --space-2-5: 10px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-7:   28px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+
+  /* Semantic spacing roles */
+  --gap-inline:     var(--space-2);    /* icon ↔ label */
+  --gap-control:    var(--space-2-5);  /* between buttons */
+  --pad-card:       var(--space-6);    /* card interior */
+  --pad-card-sm:    var(--space-5);
+  --pad-input-x:    var(--space-3);
+  --pad-input-y:    var(--space-2-5);
+  --gap-field:      var(--space-5);    /* between form rows */
+  --rail-width:     250px;             /* sidebar width */
+  --topbar-height:  66px;
+  --content-max:    1640px;
+
+  /* Border radii */
+  --radius-xs:   4px;
+  --radius-sm:   6px;    /* badges, small chips */
+  --radius-md:   8px;    /* buttons, inputs */
+  --radius-lg:   12px;   /* cards, panels */
+  --radius-xl:   16px;
+  --radius-full: 9999px; /* status pills, avatars */
+
+  /* Border widths */
+  --border-width:      1px;
+  --border-width-2:    1.5px;
+  --focus-ring-width:  2px;
+}
