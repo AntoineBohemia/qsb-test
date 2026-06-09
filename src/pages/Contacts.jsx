@@ -2,11 +2,11 @@ import { useState, useRef } from 'react';
 import AppLayout from '../components/AppLayout';
 import Icon from '../components/Icon';
 import Avatar from '../components/Avatar';
-import { T } from '../data/theme';
+import { cn } from '../lib/utils';
 
 const FAMILLES = ['ARCHITECTE','MOA PUBLIC','MOA PRIVEE','M.O.E','FOURNISSEU','BET BÉTON','BET FLUIDE','BET METAL','BET BOIS','BET ACOUST','BE GÉNÉRAL','ECONOMISTE','OPC','SPS','AMO','G-O','CHARPENTE','COUVREUR','PLOMBIER','ELEC','CLIM','SERRURIER','MENUISIER','ETANCHEUR','ENT GNRALE','PAYSAGISTE','CUISINISTE','LAMELLISTE','DEMOL','MAIRIE','SYNDIC','TRIBUNAL','EXPERT','AVOCAT','COMPTABLE','ASSURANCE','INTERPRO','LOGICIELS','FABRICANT','DISTRIBUT','EQUIPEMENT','SOLAIRE','THERMICIEN','DIAGNOSTIC','GÉOTECHNIC','BIM MANAGE','SCAN','B.D.C','PRESSE','FORMATEUR','INTERIM'];
 const CIVILITES = ['Monsieur', 'Madame'];
-const TYPE_COLOR = { Client: T.accent, Fournisseur: '#5b8def' };
+const TYPE_COLOR = { Client: 'var(--brand)', Fournisseur: '#5b8def' };
 
 const INIT_CONTACTS = [
   { id: 1, type: 'Client', raison: 'Groupe Mercier', numRef: 'CL-001', categorie: 'MOA PRIVEE', adresse1: '14 rue de la République', adresse2: '', cp: '69001', ville: 'Lyon', pays: 'France', tel: '04 72 11 22 33', email: 'p.mercier@groupe-mercier.fr', terme: '30 J', actif: true },
@@ -28,26 +28,39 @@ const INIT_INDIVIDUS = [
   { id: 6, societeId: 5, civilite: 'Monsieur', nom: 'Vidal', prenom: 'Christophe', fonction: 'Gérant', email: 'contact@bet-thermique.fr', telStd: '04 78 44 90 12', telDirect: '', portable: '06 56 78 90 12', fax: '04 78 44 90 13', numContact: 'CT-006' },
 ];
 
-const fi = { height: 38, padding: '0 12px', borderRadius: T.rMd, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `400 14px/1 ${T.font}`, color: T.ink, outline: 'none', width: '100%', boxSizing: 'border-box' };
-const fl = { font: `500 12px/1 ${T.font}`, color: T.ink2, marginBottom: 7, display: 'block' };
-const eye = (txt) => <div style={{ font: `600 11px/1 ${T.font}`, letterSpacing: '0.05em', textTransform: 'uppercase', color: T.eyebrow, marginBottom: 14 }}>{txt}</div>;
+const inputCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-border-input';
+const inputErrCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-danger';
+const labelCls = 'font-medium text-xs leading-none font-sans text-ink2 mb-[7px] block';
+const selectCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-border-input appearance-none cursor-pointer';
+
+function Eyebrow({ children }) {
+  return <div className="font-semibold text-[11px] leading-none font-sans tracking-[0.05em] uppercase text-eyebrow mb-[14px]">{children}</div>;
+}
 
 function TypePill({ type }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '2px 9px', borderRadius: 999, border: `1px solid ${T.border}`, background: T.cardBg, font: `500 11.5px/1 ${T.font}`, color: T.ink2, whiteSpace: 'nowrap' }}><span style={{ width: 6, height: 6, borderRadius: '50%', background: TYPE_COLOR[type] }} />{type}</span>;
+  return (
+    <span className="inline-flex items-center gap-[6px] px-[9px] py-[2px] rounded-full border border-border-default bg-surface-card font-medium text-[11.5px] leading-none font-sans text-ink2 whitespace-nowrap">
+      <span className="w-[6px] h-[6px] rounded-full" style={{ background: TYPE_COLOR[type] }} />{type}
+    </span>
+  );
 }
 
 function FilterSelect({ label, value, onChange, options }) {
   const on = !!value;
+  const chevronSvg = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>\")";
   return (
     <select value={value} onChange={(e) => onChange(e.target.value)}
-      style={{ appearance: 'none', height: 36, padding: '0 30px 0 12px', borderRadius: T.rMd, border: `1px solid ${on ? T.accent : T.borderInput}`, background: `${on ? T.accentSoft : T.cardBg} url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>") no-repeat right 10px center`, color: on ? T.accentText : T.ink2, font: `500 13px/1 ${T.font}`, cursor: 'pointer', outline: 'none' }}>
+      className={cn(
+        'appearance-none h-9 pl-3 pr-[30px] rounded-md border font-medium text-[13px] leading-none font-sans cursor-pointer outline-none bg-no-repeat',
+        on ? 'border-brand bg-brand-soft text-positive' : 'border-border-input bg-surface-card text-ink2',
+      )}
+      style={{ backgroundImage: chevronSvg, backgroundPosition: 'right 10px center' }}>
       <option value="">{label}</option>
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
   );
 }
 
-// ─── Modale contact individuel ──────────────────────────────────────
 function IndividuModal({ individu, onClose, onSave, societes }) {
   const isEdit = !!individu;
   const [d, setD] = useState(individu || { civilite: '', nom: '', prenom: '', societeId: '', fonction: '', email: '', telStd: '', telDirect: '', portable: '', fax: '', numContact: '' });
@@ -57,75 +70,74 @@ function IndividuModal({ individu, onClose, onSave, societes }) {
   const validate = () => { const e = {}; if (!d.nom) e.nom = true; if (!d.prenom) e.prenom = true; if (!d.societeId) e.societeId = true; setErrors(e); return Object.keys(e).length === 0; };
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(20,25,30,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 0', zIndex: 50 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 580, maxWidth: '92%', background: T.cardBg, borderRadius: T.rLg, boxShadow: '0 24px 70px rgba(0,0,0,0.34)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 80px)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', padding: '16px 22px', borderBottom: `1px solid ${T.borderSubtle}` }}>
-          <h3 style={{ font: `600 16px/1.2 ${T.font}`, color: T.ink, flex: 1 }}>{isEdit ? `${d.prenom} ${d.nom}` : 'Nouveau contact'}</h3>
-          <span onClick={onClose} style={{ display: 'inline-flex', color: T.ink3, cursor: 'pointer' }}><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
+    <div onClick={onClose} className="fixed inset-0 bg-black/[0.42] flex items-center justify-center p-10 z-50">
+      <div onClick={(e) => e.stopPropagation()} className="w-[580px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden flex flex-col max-h-[calc(100vh-80px)]">
+        <div className="flex items-center px-[22px] py-4 border-b border-border-subtle">
+          <h3 className="font-semibold text-base leading-[1.2] font-sans text-ink flex-1">{isEdit ? `${d.prenom} ${d.nom}` : 'Nouveau contact'}</h3>
+          <span onClick={onClose} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
         </div>
-        <div style={{ padding: '18px 22px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="px-[22px] py-[18px] overflow-y-auto flex flex-col gap-5">
           <section>
-            {eye('Identité')}
-            <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr', gap: 14, marginBottom: 14 }}>
-              <label><span style={fl}>Civilité</span><select value={d.civilite} onChange={(e) => set('civilite', e.target.value)} style={{ ...fi, appearance: 'none', cursor: 'pointer' }}><option value="">—</option>{CIVILITES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label><span style={fl}>Prénom <span style={{ color: '#d64a40' }}>*</span></span><input value={d.prenom} onChange={(e) => set('prenom', e.target.value)} style={{ ...fi, borderColor: errors.prenom ? '#d64a40' : T.borderInput }} /></label>
-              <label><span style={fl}>Nom <span style={{ color: '#d64a40' }}>*</span></span><input value={d.nom} onChange={(e) => set('nom', e.target.value)} style={{ ...fi, borderColor: errors.nom ? '#d64a40' : T.borderInput }} /></label>
+            <Eyebrow>Identité</Eyebrow>
+            <div className="grid gap-[14px] mb-[14px]" style={{ gridTemplateColumns: '120px 1fr 1fr' }}>
+              <label><span className={labelCls}>Civilité</span><select value={d.civilite} onChange={(e) => set('civilite', e.target.value)} className={selectCls}><option value="">—</option>{CIVILITES.map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label><span className={labelCls}>Prénom <span className="text-danger">*</span></span><input value={d.prenom} onChange={(e) => set('prenom', e.target.value)} className={errors.prenom ? inputErrCls : inputCls} /></label>
+              <label><span className={labelCls}>Nom <span className="text-danger">*</span></span><input value={d.nom} onChange={(e) => set('nom', e.target.value)} className={errors.nom ? inputErrCls : inputCls} /></label>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-              <label><span style={fl}>Fonction</span><input value={d.fonction} onChange={(e) => set('fonction', e.target.value)} placeholder="Ex. : Directeur technique" style={fi} /></label>
-              <label><span style={fl}>Société rattachée <span style={{ color: '#d64a40' }}>*</span></span>
-                <select value={d.societeId} onChange={(e) => set('societeId', parseInt(e.target.value) || '')} style={{ ...fi, appearance: 'none', cursor: 'pointer', borderColor: errors.societeId ? '#d64a40' : T.borderInput }}>
+            <div className="grid grid-cols-2 gap-[14px]">
+              <label><span className={labelCls}>Fonction</span><input value={d.fonction} onChange={(e) => set('fonction', e.target.value)} placeholder="Ex. : Directeur technique" className={inputCls} /></label>
+              <label><span className={labelCls}>Société rattachée <span className="text-danger">*</span></span>
+                <select value={d.societeId} onChange={(e) => set('societeId', parseInt(e.target.value) || '')} className={cn(selectCls, errors.societeId && '!border-danger')}>
                   <option value="">— Sélectionner —</option>
                   {societes.map((s) => <option key={s.id} value={s.id}>{s.raison}</option>)}
                 </select>
               </label>
             </div>
-            <div style={{ marginTop: 14 }}>
-              <label><span style={fl}>N° contact (réf. interne)</span><input value={d.numContact} onChange={(e) => set('numContact', e.target.value)} placeholder="CT-…" style={{ ...fi, maxWidth: 200 }} /></label>
+            <div className="mt-[14px]">
+              <label><span className={labelCls}>N° contact (réf. interne)</span><input value={d.numContact} onChange={(e) => set('numContact', e.target.value)} placeholder="CT-…" className={cn(inputCls, 'max-w-[200px]')} /></label>
             </div>
           </section>
-          <div style={{ height: 1, background: T.borderSubtle }} />
+          <div className="h-px bg-border-subtle" />
           <section>
-            {eye('Coordonnées')}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <label><span style={fl}>Email</span><input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" style={fi} /></label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <label><span style={fl}>Téléphone standard</span><input value={d.telStd} onChange={(e) => set('telStd', e.target.value)} style={fi} /></label>
-                <label><span style={fl}>Ligne directe</span><input value={d.telDirect} onChange={(e) => set('telDirect', e.target.value)} style={fi} /></label>
+            <Eyebrow>Coordonnées</Eyebrow>
+            <div className="flex flex-col gap-[14px]">
+              <label><span className={labelCls}>Email</span><input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" className={inputCls} /></label>
+              <div className="grid grid-cols-2 gap-[14px]">
+                <label><span className={labelCls}>Téléphone standard</span><input value={d.telStd} onChange={(e) => set('telStd', e.target.value)} className={inputCls} /></label>
+                <label><span className={labelCls}>Ligne directe</span><input value={d.telDirect} onChange={(e) => set('telDirect', e.target.value)} className={inputCls} /></label>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <label><span style={fl}>Portable</span><input value={d.portable} onChange={(e) => set('portable', e.target.value)} style={fi} /></label>
-                <label style={{ opacity: 0.6 }}><span style={fl}>Fax</span><input value={d.fax} onChange={(e) => set('fax', e.target.value)} style={fi} /></label>
+              <div className="grid grid-cols-2 gap-[14px]">
+                <label><span className={labelCls}>Portable</span><input value={d.portable} onChange={(e) => set('portable', e.target.value)} className={inputCls} /></label>
+                <label className="opacity-60"><span className={labelCls}>Fax</span><input value={d.fax} onChange={(e) => set('fax', e.target.value)} className={inputCls} /></label>
               </div>
             </div>
           </section>
-          <button onClick={() => setShowAddr(!showAddr)} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', font: `500 12px/1 ${T.font}`, color: T.ink3, padding: 0 }}>
+          <button onClick={() => setShowAddr(!showAddr)} className="flex items-center gap-[6px] bg-transparent border-none cursor-pointer font-medium text-xs leading-none font-sans text-ink3 p-0">
             <Icon name={showAddr ? 'chevron-down' : 'chevron-right'} size={14} />Adresse individuelle (si différente de la société)
           </button>
           {showAddr && (
             <section>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <label><span style={fl}>Adresse ligne 1</span><input value={d.adresse1 || ''} onChange={(e) => set('adresse1', e.target.value)} style={fi} /></label>
-                <label><span style={fl}>Adresse ligne 2</span><input value={d.adresse2 || ''} onChange={(e) => set('adresse2', e.target.value)} style={fi} /></label>
-                <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr', gap: 14 }}>
-                  <label><span style={fl}>CP</span><input value={d.cp || ''} onChange={(e) => set('cp', e.target.value)} style={fi} /></label>
-                  <label><span style={fl}>Ville</span><input value={d.ville || ''} onChange={(e) => set('ville', e.target.value)} style={fi} /></label>
-                  <label><span style={fl}>Pays</span><input value={d.pays || 'France'} onChange={(e) => set('pays', e.target.value)} style={fi} /></label>
+              <div className="flex flex-col gap-[14px]">
+                <label><span className={labelCls}>Adresse ligne 1</span><input value={d.adresse1 || ''} onChange={(e) => set('adresse1', e.target.value)} className={inputCls} /></label>
+                <label><span className={labelCls}>Adresse ligne 2</span><input value={d.adresse2 || ''} onChange={(e) => set('adresse2', e.target.value)} className={inputCls} /></label>
+                <div className="grid gap-[14px]" style={{ gridTemplateColumns: '120px 1fr 1fr' }}>
+                  <label><span className={labelCls}>CP</span><input value={d.cp || ''} onChange={(e) => set('cp', e.target.value)} className={inputCls} /></label>
+                  <label><span className={labelCls}>Ville</span><input value={d.ville || ''} onChange={(e) => set('ville', e.target.value)} className={inputCls} /></label>
+                  <label><span className={labelCls}>Pays</span><input value={d.pays || 'France'} onChange={(e) => set('pays', e.target.value)} className={inputCls} /></label>
                 </div>
               </div>
             </section>
           )}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '14px 22px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken }}>
-          <button onClick={onClose} style={{ height: 38, padding: '0 14px', borderRadius: T.rMd, cursor: 'pointer', background: T.cardBg, color: T.ink2, border: `1px solid ${T.borderInput}`, font: `500 14px/1 ${T.font}` }}>Annuler</button>
-          <button onClick={() => { if (validate()) onSave(d); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 18px', borderRadius: T.rMd, cursor: 'pointer', background: T.accent, color: T.onAccent, border: `1px solid ${T.accent}`, font: `600 14px/1 ${T.font}` }}><Icon name="check" size={16} />Enregistrer</button>
+        <div className="flex justify-end gap-2 px-[22px] py-[14px] border-t border-border-subtle bg-surface-sunken">
+          <button onClick={onClose} className="h-[38px] px-[14px] rounded-md cursor-pointer bg-surface-card text-ink2 border border-border-input font-medium text-sm leading-none font-sans">Annuler</button>
+          <button onClick={() => { if (validate()) onSave(d); }} className="inline-flex items-center gap-2 h-[38px] px-[18px] rounded-md cursor-pointer bg-brand text-on-brand border border-brand font-semibold text-sm leading-none font-sans"><Icon name="check" size={16} />Enregistrer</button>
         </div>
       </div>
     </div>
   );
 }
 
-// ─── Modale société (client / fournisseur) ───────────────────────────
 function SocieteModal({ contact, onClose, onSave, individus, onAddIndividu, onEditIndividu }) {
   const isEdit = !!contact;
   const [d, setD] = useState(contact || { type: 'Client', raison: '', numRef: '', categorie: '', adresse1: '', adresse2: '', cp: '', ville: '', pays: 'France', tel: '', email: '', terme: '30 J', actif: true });
@@ -137,71 +149,69 @@ function SocieteModal({ contact, onClose, onSave, individus, onAddIndividu, onEd
   const rattaches = isEdit ? individus.filter((i) => i.societeId === contact.id) : [];
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(20,25,30,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 0', zIndex: 40 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 660, maxWidth: '92%', background: T.cardBg, borderRadius: T.rLg, boxShadow: '0 24px 70px rgba(0,0,0,0.34)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 80px)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', padding: '18px 24px', borderBottom: `1px solid ${T.borderSubtle}` }}>
-          <h2 style={{ font: `600 18px/1.2 ${T.font}`, color: T.ink, flex: 1 }}>{isEdit ? d.raison : 'Nouveau contact'}</h2>
-          <span onClick={onClose} style={{ display: 'inline-flex', color: T.ink3, cursor: 'pointer' }}><Icon name="plus" size={20} style={{ transform: 'rotate(45deg)' }} /></span>
+    <div onClick={onClose} className="fixed inset-0 bg-black/[0.42] flex items-center justify-center p-10 z-40">
+      <div onClick={(e) => e.stopPropagation()} className="w-[660px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden flex flex-col max-h-[calc(100vh-80px)]">
+        <div className="flex items-center px-6 py-[18px] border-b border-border-subtle">
+          <h2 className="font-semibold text-lg leading-[1.2] font-sans text-ink flex-1">{isEdit ? d.raison : 'Nouveau contact'}</h2>
+          <span onClick={onClose} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={20} style={{ transform: 'rotate(45deg)' }} /></span>
         </div>
-        <div style={{ padding: 24, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <div className="p-6 overflow-y-auto flex flex-col gap-[22px]">
           <section>
-            {eye('Identité')}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', gap: 16 }}>
-                <label><span style={fl}>Raison sociale <span style={{ color: '#d64a40' }}>*</span></span><input value={d.raison} onChange={(e) => set('raison', e.target.value)} style={{ ...fi, borderColor: errors.raison ? '#d64a40' : T.borderInput }} /></label>
-                <label><span style={fl}>Type</span><select value={d.type} onChange={(e) => set('type', e.target.value)} style={{ ...fi, appearance: 'none', cursor: 'pointer' }}><option>Client</option><option>Fournisseur</option></select></label>
+            <Eyebrow>Identité</Eyebrow>
+            <div className="flex flex-col gap-4">
+              <div className="grid gap-4" style={{ gridTemplateColumns: '1fr 140px' }}>
+                <label><span className={labelCls}>Raison sociale <span className="text-danger">*</span></span><input value={d.raison} onChange={(e) => set('raison', e.target.value)} className={errors.raison ? inputErrCls : inputCls} /></label>
+                <label><span className={labelCls}>Type</span><select value={d.type} onChange={(e) => set('type', e.target.value)} className={selectCls}><option>Client</option><option>Fournisseur</option></select></label>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                <label><span style={fl}>N° référence <span style={{ color: '#d64a40' }}>*</span></span><input value={d.numRef} onChange={(e) => set('numRef', e.target.value)} placeholder="CL-… / FO-…" style={{ ...fi, borderColor: errors.numRef ? '#d64a40' : T.borderInput }} /></label>
-                <label><span style={fl}>Catégorie / Secteur</span><select value={d.categorie} onChange={(e) => set('categorie', e.target.value)} style={{ ...fi, appearance: 'none', cursor: 'pointer' }}><option value="">— Sélectionner —</option>{FAMILLES.map((f) => <option key={f} value={f}>{f}</option>)}</select></label>
+              <div className="grid grid-cols-2 gap-4">
+                <label><span className={labelCls}>N° référence <span className="text-danger">*</span></span><input value={d.numRef} onChange={(e) => set('numRef', e.target.value)} placeholder="CL-… / FO-…" className={errors.numRef ? inputErrCls : inputCls} /></label>
+                <label><span className={labelCls}>Catégorie / Secteur</span><select value={d.categorie} onChange={(e) => set('categorie', e.target.value)} className={selectCls}><option value="">— Sélectionner —</option>{FAMILLES.map((f) => <option key={f} value={f}>{f}</option>)}</select></label>
               </div>
             </div>
           </section>
-          <div style={{ height: 1, background: T.borderSubtle }} />
+          <div className="h-px bg-border-subtle" />
           <section>
-            {eye('Coordonnées')}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <label><span style={fl}>Adresse ligne 1</span><input value={d.adresse1} onChange={(e) => set('adresse1', e.target.value)} style={fi} /></label>
-              <label><span style={fl}>Adresse ligne 2</span><input value={d.adresse2} onChange={(e) => set('adresse2', e.target.value)} placeholder="Complément" style={fi} /></label>
-              <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr', gap: 16 }}>
-                <label><span style={fl}>Code postal</span><input value={d.cp} onChange={(e) => set('cp', e.target.value)} style={fi} /></label>
-                <label><span style={fl}>Ville</span><input value={d.ville} onChange={(e) => set('ville', e.target.value)} style={fi} /></label>
-                <label><span style={fl}>Pays</span><input value={d.pays} onChange={(e) => set('pays', e.target.value)} style={fi} /></label>
+            <Eyebrow>Coordonnées</Eyebrow>
+            <div className="flex flex-col gap-4">
+              <label><span className={labelCls}>Adresse ligne 1</span><input value={d.adresse1} onChange={(e) => set('adresse1', e.target.value)} className={inputCls} /></label>
+              <label><span className={labelCls}>Adresse ligne 2</span><input value={d.adresse2} onChange={(e) => set('adresse2', e.target.value)} placeholder="Complément" className={inputCls} /></label>
+              <div className="grid gap-4" style={{ gridTemplateColumns: '120px 1fr 1fr' }}>
+                <label><span className={labelCls}>Code postal</span><input value={d.cp} onChange={(e) => set('cp', e.target.value)} className={inputCls} /></label>
+                <label><span className={labelCls}>Ville</span><input value={d.ville} onChange={(e) => set('ville', e.target.value)} className={inputCls} /></label>
+                <label><span className={labelCls}>Pays</span><input value={d.pays} onChange={(e) => set('pays', e.target.value)} className={inputCls} /></label>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-                <label><span style={fl}>Téléphone standard</span><input value={d.tel} onChange={(e) => set('tel', e.target.value)} style={fi} /></label>
-                <label><span style={fl}>Email</span><input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" style={fi} /></label>
+              <div className="grid grid-cols-2 gap-4">
+                <label><span className={labelCls}>Téléphone standard</span><input value={d.tel} onChange={(e) => set('tel', e.target.value)} className={inputCls} /></label>
+                <label><span className={labelCls}>Email</span><input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" className={inputCls} /></label>
               </div>
             </div>
           </section>
-          <div style={{ height: 1, background: T.borderSubtle }} />
+          <div className="h-px bg-border-subtle" />
           <section>
-            {eye('Commercial')}
-            <label><span style={fl}>Terme de paiement</span><input value={d.terme} onChange={(e) => set('terme', e.target.value)} placeholder="Ex. : 30 J" style={{ ...fi, maxWidth: 200 }} /></label>
+            <Eyebrow>Commercial</Eyebrow>
+            <label><span className={labelCls}>Terme de paiement</span><input value={d.terme} onChange={(e) => set('terme', e.target.value)} placeholder="Ex. : 30 J" className={cn(inputCls, 'max-w-[200px]')} /></label>
           </section>
           {isEdit && (
             <>
-              <div style={{ height: 1, background: T.borderSubtle }} />
+              <div className="h-px bg-border-subtle" />
               <section>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                  {eye('Contacts rattachés')}
-                  <button onClick={() => onAddIndividu(contact.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 10px', borderRadius: T.rSm, border: `1px dashed ${T.borderInput}`, background: 'transparent', font: `500 12px/1 ${T.font}`, color: T.ink3, cursor: 'pointer' }}><Icon name="plus" size={13} />Ajouter</button>
+                <div className="flex items-center justify-between mb-[14px]">
+                  <Eyebrow>Contacts rattachés</Eyebrow>
+                  <button onClick={() => onAddIndividu(contact.id)} className="inline-flex items-center gap-[6px] h-[30px] px-[10px] rounded-sm border border-dashed border-border-input bg-transparent font-medium text-xs leading-none font-sans text-ink3 cursor-pointer"><Icon name="plus" size={13} />Ajouter</button>
                 </div>
                 {rattaches.length === 0 ? (
-                  <span style={{ font: `400 13px/1.4 ${T.font}`, color: T.ink3 }}>Aucun contact individuel rattaché.</span>
+                  <span className="font-normal text-[13px] leading-[1.4] font-sans text-ink3">Aucun contact individuel rattaché.</span>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div className="flex flex-col gap-1">
                     {rattaches.map((ind) => (
-                      <div key={ind.id} onClick={() => onEditIndividu(ind)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: T.rSm, cursor: 'pointer', transition: 'background .1s' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = T.sunken)}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
+                      <div key={ind.id} onClick={() => onEditIndividu(ind)} className="flex items-center gap-[10px] px-[10px] py-2 rounded-sm cursor-pointer transition-colors duration-100 hover:bg-surface-sunken">
                         <Avatar name={`${ind.prenom} ${ind.nom}`} size="sm" />
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <span style={{ font: `600 13px/1.2 ${T.font}`, color: T.ink }}>{ind.prenom} {ind.nom}</span>
-                          {ind.fonction && <span style={{ font: `400 12px/1.2 ${T.font}`, color: T.ink3, marginLeft: 8 }}>{ind.fonction}</span>}
+                        <div className="flex-1 min-w-0">
+                          <span className="font-semibold text-[13px] leading-[1.2] font-sans text-ink">{ind.prenom} {ind.nom}</span>
+                          {ind.fonction && <span className="font-normal text-xs leading-[1.2] font-sans text-ink3 ml-2">{ind.fonction}</span>}
                         </div>
-                        <span style={{ font: `400 12px/1 ${T.font}`, color: T.ink3 }}>{ind.email}</span>
-                        <Icon name="chevron-right" size={14} color={T.ink3} />
+                        <span className="font-normal text-xs leading-none font-sans text-ink3">{ind.email}</span>
+                        <Icon name="chevron-right" size={14} className="text-ink3" />
                       </div>
                     ))}
                   </div>
@@ -210,14 +220,17 @@ function SocieteModal({ contact, onClose, onSave, individus, onAddIndividu, onEd
             </>
           )}
         </div>
-        <div style={{ padding: '16px 24px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken, display: 'flex', alignItems: 'center' }}>
+        <div className="px-6 py-4 border-t border-border-subtle bg-surface-sunken flex items-center">
           {isEdit && (
-            <button onClick={() => { setActif(!actif); setD((x) => ({ ...x, actif: !actif })); }} style={{ height: 34, padding: '0 14px', borderRadius: T.rSm, cursor: 'pointer', background: 'transparent', color: actif ? '#d64a40' : T.accentText, border: `1px solid ${actif ? '#d64a40' : T.accent}`, font: `500 13px/1 ${T.font}` }}>{actif ? 'Désactiver' : 'Réactiver'}</button>
+            <button onClick={() => { setActif(!actif); setD((x) => ({ ...x, actif: !actif })); }}
+              className={cn('h-[34px] px-[14px] rounded-sm cursor-pointer bg-transparent font-medium text-[13px] leading-none font-sans border', actif ? 'border-danger text-danger' : 'border-brand text-positive')}>
+              {actif ? 'Désactiver' : 'Réactiver'}
+            </button>
           )}
-          <div style={{ flex: 1 }} />
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={onClose} style={{ height: 38, padding: '0 16px', borderRadius: T.rMd, cursor: 'pointer', background: T.cardBg, color: T.ink2, border: `1px solid ${T.borderInput}`, font: `500 14px/1 ${T.font}` }}>Annuler</button>
-            <button onClick={() => { if (validate()) onSave({ ...d, actif }); }} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 18px', borderRadius: T.rMd, cursor: 'pointer', background: T.accent, color: T.onAccent, border: `1px solid ${T.accent}`, font: `600 14px/1 ${T.font}` }}><Icon name="check" size={16} />Enregistrer</button>
+          <div className="flex-1" />
+          <div className="flex gap-2">
+            <button onClick={onClose} className="h-[38px] px-4 rounded-md cursor-pointer bg-surface-card text-ink2 border border-border-input font-medium text-sm leading-none font-sans">Annuler</button>
+            <button onClick={() => { if (validate()) onSave({ ...d, actif }); }} className="inline-flex items-center gap-2 h-[38px] px-[18px] rounded-md cursor-pointer bg-brand text-on-brand border border-brand font-semibold text-sm leading-none font-sans"><Icon name="check" size={16} />Enregistrer</button>
           </div>
         </div>
       </div>
@@ -225,7 +238,6 @@ function SocieteModal({ contact, onClose, onSave, individus, onAddIndividu, onEd
   );
 }
 
-// ─── Page principale ────────────────────────────────────────────────
 const CCOLS = 'minmax(180px,1.5fr) 100px 120px 100px 110px minmax(160px,1.2fr) 90px 36px';
 
 export default function Contacts() {
@@ -235,8 +247,8 @@ export default function Contacts() {
   const [fType, setFT] = useState('');
   const [fCat, setFC] = useState('');
   const [fVille, setFV] = useState('');
-  const [modal, setModal] = useState(null); // null | 'add' | contact id
-  const [indModal, setIndModal] = useState(null); // null | { mode: 'add', societeId } | { mode: 'edit', individu }
+  const [modal, setModal] = useState(null);
+  const [indModal, setIndModal] = useState(null);
   const nextContactId = useRef(contacts.reduce((m, c) => Math.max(m, c.id), 0) + 1);
   const nextIndId = useRef(individus.reduce((m, i) => Math.max(m, i.id), 0) + 1);
 
@@ -249,7 +261,7 @@ export default function Contacts() {
 
   const villes = [...new Set(contacts.map((c) => c.ville))].sort();
   const catsUsed = [...new Set(contacts.map((c) => c.categorie).filter(Boolean))].sort();
-  const th = (label) => <span style={{ font: `500 12px/1 ${T.font}`, color: T.ink3, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{label}</span>;
+  const th = (label) => <span className="font-medium text-xs leading-none font-sans text-ink3 uppercase tracking-[0.03em]">{label}</span>;
   const editContact = modal && modal !== 'add' ? contacts.find((c) => c.id === modal) : null;
 
   const handleSaveSociete = (d) => {
@@ -268,58 +280,57 @@ export default function Contacts() {
 
   return (
     <AppLayout crumbs={['Contacts']}>
-      <div style={{ padding: '24px 30px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginBottom: 20 }}>
-          <div style={{ flex: 1 }}>
-            <h1 style={{ font: `600 28px/1.1 ${T.font}`, color: T.ink, letterSpacing: '-0.015em' }}>Contacts</h1>
-            <p style={{ font: `400 13.5px/1 ${T.font}`, color: T.ink3, marginTop: 8 }}>{contacts.length} sociétés · {individus.length} contacts individuels</p>
+      <div className="p-6 px-[30px]">
+        <div className="flex items-end gap-[14px] mb-5">
+          <div className="flex-1">
+            <h1 className="font-semibold text-[28px] leading-[1.1] font-sans text-ink tracking-[-0.015em]">Contacts</h1>
+            <p className="font-normal text-[13.5px] leading-none font-sans text-ink3 mt-2">{contacts.length} sociétés · {individus.length} contacts individuels</p>
           </div>
-          <button onClick={() => setModal('add')} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 16px', borderRadius: T.rMd, font: `600 14px/1 ${T.font}`, cursor: 'pointer', background: T.accent, color: T.onAccent, border: `1px solid ${T.accent}` }}>
+          <button onClick={() => setModal('add')} className="inline-flex items-center gap-2 h-[38px] px-4 rounded-md font-semibold text-sm leading-none font-sans cursor-pointer bg-brand text-on-brand border border-brand">
             <Icon name="plus" size={17} />Nouveau contact
           </button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 9, height: 38, padding: '0 12px', flex: '1 1 280px', maxWidth: 360, border: `1px solid ${T.borderInput}`, borderRadius: T.rMd, background: T.cardBg, color: T.ink3 }}>
+        <div className="flex items-center gap-[10px] flex-wrap mb-4">
+          <div className="flex items-center gap-[9px] h-[38px] px-3 flex-[1_1_280px] max-w-[360px] border border-border-input rounded-md bg-surface-card text-ink3">
             <Icon name="search" size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher…" style={{ border: 'none', outline: 'none', background: 'transparent', font: `400 13.5px/1 ${T.font}`, color: T.ink, flex: 1, minWidth: 0 }} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher…" className="border-none outline-none bg-transparent font-normal text-[13.5px] leading-none font-sans text-ink flex-1 min-w-0" />
           </div>
-          <div style={{ flex: 1 }} />
+          <div className="flex-1" />
           <FilterSelect label="Type" value={fType} onChange={setFT} options={['Client', 'Fournisseur']} />
           <FilterSelect label="Catégorie" value={fCat} onChange={setFC} options={catsUsed} />
           <FilterSelect label="Ville" value={fVille} onChange={setFV} options={villes} />
         </div>
-        <div style={{ background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: T.rLg, boxShadow: T.shadowSm, overflow: 'hidden' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: CCOLS, gap: 14, alignItems: 'center', padding: '11px 18px', background: T.sunken, borderBottom: `1px solid ${T.borderSubtle}` }}>
+        <div className="bg-surface-card border border-border-default rounded-lg shadow-sm overflow-hidden">
+          <div className="items-center gap-[14px] px-[18px] py-[11px] bg-surface-sunken border-b border-border-subtle" style={{ display: 'grid', gridTemplateColumns: CCOLS }}>
             {th('Raison sociale')}{th('Type')}{th('Catégorie')}{th('Ville')}{th('Téléphone')}{th('Email')}{th('Terme')}<span />
           </div>
           {filtered.length > 0 ? filtered.map((c, i) => {
             const nb = countIndividus(c.id);
             return (
               <div key={c.id} onClick={() => setModal(c.id)}
-                style={{ display: 'grid', gridTemplateColumns: CCOLS, gap: 14, alignItems: 'center', padding: '12px 18px', borderTop: i ? `1px solid ${T.borderSubtle}` : 'none', opacity: c.actif ? 1 : 0.55, cursor: 'pointer', transition: 'background .12s' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = T.sunken)}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ font: `600 13.5px/1.2 ${T.font}`, color: T.ink }}>{c.raison}</span>
-                  {nb > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 18, height: 18, borderRadius: 999, background: T.track, font: `600 10px/1 ${T.font}`, color: T.ink2 }}>{nb}</span>}
+                className={cn('items-center gap-[14px] px-[18px] py-3 cursor-pointer transition-colors duration-[120ms] hover:bg-surface-sunken', i && 'border-t border-border-subtle', !c.actif && 'opacity-55')}
+                style={{ display: 'grid', gridTemplateColumns: CCOLS }}>
+                <span className="flex items-center gap-2">
+                  <span className="font-semibold text-[13.5px] leading-[1.2] font-sans text-ink">{c.raison}</span>
+                  {nb > 0 && <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-zinc-100 font-semibold text-[10px] leading-none font-sans text-ink2">{nb}</span>}
                 </span>
                 <TypePill type={c.type} />
-                <span style={{ font: `400 12px/1 ${T.font}`, color: T.ink2 }}>{c.categorie || '—'}</span>
-                <span style={{ font: `400 13px/1 ${T.font}`, color: T.ink2 }}>{c.ville}</span>
-                <span style={{ font: `400 13px/1 ${T.font}`, color: T.ink2 }}>{c.tel}</span>
-                <span style={{ font: `400 13px/1 ${T.font}`, color: T.ink2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.email}</span>
-                <span style={{ font: `400 12.5px/1 ${T.font}`, color: T.ink3 }}>{c.terme || '—'}</span>
-                <span style={{ display: 'inline-flex', justifyContent: 'flex-end', color: T.ink3 }}><Icon name="chevron-right" size={16} /></span>
+                <span className="font-normal text-xs leading-none font-sans text-ink2">{c.categorie || '—'}</span>
+                <span className="font-normal text-[13px] leading-none font-sans text-ink2">{c.ville}</span>
+                <span className="font-normal text-[13px] leading-none font-sans text-ink2">{c.tel}</span>
+                <span className="font-normal text-[13px] leading-none font-sans text-ink2 overflow-hidden text-ellipsis whitespace-nowrap">{c.email}</span>
+                <span className="font-normal text-[12.5px] leading-none font-sans text-ink3">{c.terme || '—'}</span>
+                <span className="inline-flex justify-end text-ink3"><Icon name="chevron-right" size={16} /></span>
               </div>
             );
           }) : (
-            <div style={{ padding: '52px 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <Icon name="building" size={26} color={T.ink3} />
-              <span style={{ font: `500 14px/1.4 ${T.font}`, color: T.ink }}>Aucun contact trouvé.</span>
+            <div className="py-[52px] px-[18px] flex flex-col items-center gap-3">
+              <Icon name="building" size={26} className="text-ink3" />
+              <span className="font-medium text-sm leading-[1.4] font-sans text-ink">Aucun contact trouvé.</span>
             </div>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 18px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken }}>
-            <span style={{ font: `400 12.5px/1 ${T.font}`, color: T.ink3 }}>{filtered.length} résultat{filtered.length > 1 ? 's' : ''} sur {contacts.length}</span>
+          <div className="flex items-center justify-between px-[18px] py-3 border-t border-border-subtle bg-surface-sunken">
+            <span className="font-normal text-[12.5px] leading-none font-sans text-ink3">{filtered.length} résultat{filtered.length > 1 ? 's' : ''} sur {contacts.length}</span>
           </div>
         </div>
       </div>
