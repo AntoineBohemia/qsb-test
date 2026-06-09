@@ -1,56 +1,92 @@
-import * as LucideIcons from 'lucide-react';
+import { memo } from 'react';
+import {
+  FolderKanban,
+  FileText,
+  TrendingUp,
+  TrendingDown,
+  Shield,
+  Users,
+  User,
+  UserCog,
+  Search,
+  Bell,
+  Settings,
+  Info,
+  Clock,
+  Calendar,
+  ChevronRight,
+  ChevronDown,
+  ChevronLeft,
+  Plus,
+  Pencil,
+  Check,
+  Building,
+  LogOut,
+  Receipt,
+  BarChart3,
+  Wallet,
+  Package,
+  Printer,
+  ArrowUpRight,
+  ArrowDownRight,
+  MoreHorizontal,
+  AlertTriangle,
+  X,
+  Trash2,
+  Mail,
+  Phone,
+  MapPin,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 
-const NAME_MAP = {
-  'layout-dashboard': 'LayoutDashboard',
-  'folder-kanban': 'FolderKanban',
-  'file-text': 'FileText',
-  'trending-up': 'TrendingUp',
-  'trending-down': 'TrendingDown',
-  'shield': 'Shield',
-  'users': 'Users',
-  'user': 'User',
-  'user-cog': 'UserCog',
-  'search': 'Search',
-  'bell': 'Bell',
-  'settings': 'Settings',
-  'info': 'Info',
-  'clock': 'Clock',
-  'calendar': 'Calendar',
-  'chevron-right': 'ChevronRight',
-  'chevron-down': 'ChevronDown',
-  'chevron-left': 'ChevronLeft',
-  'plus': 'Plus',
-  'pencil': 'Pencil',
-  'check': 'Check',
-  'building': 'Building',
-  'log-out': 'LogOut',
-  'receipt': 'Receipt',
-  'bar-chart': 'BarChart3',
-  'wallet': 'Wallet',
-  'package': 'Package',
-  'printer': 'Printer',
-  'arrow-up-right': 'ArrowUpRight',
-  'arrow-down-right': 'ArrowDownRight',
-  'more-horizontal': 'MoreHorizontal',
-  'alert-triangle': 'AlertTriangle',
-  'x': 'X',
-  'trash-2': 'Trash2',
-  'mail': 'Mail',
-  'phone': 'Phone',
-  'map-pin': 'MapPin',
-  'eye': 'Eye',
-  'eye-off': 'EyeOff',
+const ICONS = {
+  'folder-kanban': FolderKanban,
+  'file-text': FileText,
+  'trending-up': TrendingUp,
+  'trending-down': TrendingDown,
+  'shield': Shield,
+  'users': Users,
+  'user': User,
+  'user-cog': UserCog,
+  'search': Search,
+  'bell': Bell,
+  'settings': Settings,
+  'info': Info,
+  'clock': Clock,
+  'calendar': Calendar,
+  'chevron-right': ChevronRight,
+  'chevron-down': ChevronDown,
+  'chevron-left': ChevronLeft,
+  'plus': Plus,
+  'pencil': Pencil,
+  'check': Check,
+  'building': Building,
+  'log-out': LogOut,
+  'receipt': Receipt,
+  'bar-chart': BarChart3,
+  'wallet': Wallet,
+  'package': Package,
+  'printer': Printer,
+  'arrow-up-right': ArrowUpRight,
+  'arrow-down-right': ArrowDownRight,
+  'more-horizontal': MoreHorizontal,
+  'alert-triangle': AlertTriangle,
+  'x': X,
+  'trash-2': Trash2,
+  'mail': Mail,
+  'phone': Phone,
+  'map-pin': MapPin,
+  'eye': Eye,
+  'eye-off': EyeOff,
 };
 
-function toPascalCase(str) {
-  return str.split('-').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('');
-}
-
-export default function Icon({ name, size = 24, color = 'currentColor', style, ...props }) {
-  const pascalName = NAME_MAP[name] || toPascalCase(name);
-  const LucideIcon = LucideIcons[pascalName];
+const Icon = memo(function Icon({ name, size = 24, color = 'currentColor', className, style, ...props }) {
+  const LucideIcon = ICONS[name];
   if (!LucideIcon) {
-    return <span style={{ display: 'inline-flex', width: size, height: size, ...style }} {...props} />;
+    return <span className={className} style={{ display: 'inline-flex', width: size, height: size, ...style }} {...props} />;
   }
-  return <LucideIcon size={size} color={color} style={style} strokeWidth={2} {...props} />;
-}
+  return <LucideIcon size={size} color={color} className={className} style={style} strokeWidth={2} {...props} />;
+});
+
+export default Icon;

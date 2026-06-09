@@ -1,45 +1,22 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
-import { T } from '../data/theme';
+import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/select';
+import { Field, Eyebrow } from '@/components/ui/field';
+import { cn } from '@/lib/utils';
 import { FG_BY_TYPE } from '../data/constants';
 
-const inp = () => ({ height: 38, padding: '0 12px', borderRadius: T.rMd, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `400 14px/1 ${T.font}`, color: T.ink, outline: 'none', width: '100%', boxSizing: 'border-box' });
-
-function Field({ label, req, hint, error, children }) {
+function SearchInput({ placeholder, value, onChange, error }) {
   return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
-      <span style={{ font: `500 13px/1 ${T.font}`, color: T.ink2 }}>{label}{req && <span style={{ color: '#d64a40' }}> *</span>}</span>
-      {children}
-      {error ? <span style={{ font: `500 12px/1.3 ${T.font}`, color: '#d64a40' }}>Champ obligatoire.</span> : hint && <span style={{ font: `400 12px/1.4 ${T.font}`, color: T.ink3 }}>{hint}</span>}
-    </label>
+    <div className="relative flex items-center">
+      <span className="absolute left-[11px] text-ink3 inline-flex"><Icon name="search" size={15} /></span>
+      <Input placeholder={placeholder} value={value} onChange={(e) => onChange && onChange(e.target.value)}
+        className={cn('pl-[34px]', error && 'border-danger')} />
+    </div>
   );
-}
-
-function TextInput({ placeholder, icon, value, onChange, error }) {
-  const [f, setF] = useState(false);
-  const bc = error ? '#d64a40' : (f ? T.accent : T.borderInput);
-  return (
-    <span style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-      {icon && <span style={{ position: 'absolute', left: 11, color: T.ink3, display: 'inline-flex' }}><Icon name={icon} size={15} /></span>}
-      <input placeholder={placeholder} value={value} onChange={(e) => onChange && onChange(e.target.value)} onFocus={() => setF(true)} onBlur={() => setF(false)}
-        style={{ ...inp(), paddingLeft: icon ? 34 : 12, borderColor: bc, boxShadow: f && !error ? `0 0 0 3px ${T.accentSoft}` : 'none' }} />
-    </span>
-  );
-}
-
-function Select({ value, onChange, options, error }) {
-  const [f, setF] = useState(false);
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setF(true)} onBlur={() => setF(false)}
-      style={{ ...inp(), appearance: 'none', cursor: 'pointer', borderColor: error ? '#d64a40' : (f ? T.accent : T.borderInput), backgroundImage: "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}>
-      {options.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-    </select>
-  );
-}
-
-function Eyebrow({ children }) {
-  return <div style={{ font: `600 11px/1 ${T.font}`, letterSpacing: '0.05em', textTransform: 'uppercase', color: T.eyebrow, marginBottom: 14 }}>{children}</div>;
 }
 
 export default function CreationDialog({ onClose }) {
@@ -57,51 +34,73 @@ export default function CreationDialog({ onClose }) {
   };
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(20,25,30,0.42)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 70, zIndex: 40 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 720, maxWidth: '92%', background: T.cardBg, borderRadius: T.rLg, boxShadow: '0 24px 70px rgba(0,0,0,0.34)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 120px)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 24px', borderBottom: `1px solid ${T.borderSubtle}` }}>
-          <h2 style={{ font: `600 18px/1.2 ${T.font}`, color: T.ink, flex: 1 }}>Nouvelle affaire</h2>
-          <span onClick={onClose} style={{ display: 'inline-flex', color: T.ink3, cursor: 'pointer' }}><Icon name="plus" size={20} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
-        <div style={{ padding: 24, overflowY: 'auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[720px] max-h-[calc(100vh-120px)]">
+        <DialogHeader onClose>
+          <DialogTitle>Nouvelle affaire</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <div className="flex flex-col gap-[26px]">
             <section>
               <Eyebrow>Informations essentielles</Eyebrow>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                <Field label="Nom de l'affaire" req error={errors.nom}><TextInput placeholder="Ex. Réaménagement Siège — Lot CVC" value={data.nom} onChange={(v) => set('nom', v)} error={errors.nom} /></Field>
-                <Field label="Client" req error={errors.client}><TextInput placeholder="Rechercher ou saisir un client" icon="search" value={data.client} onChange={(v) => set('client', v)} error={errors.client} /></Field>
-                <Field label="Type de mission" req error={errors.type} hint="Conditionne le taux de frais généraux appliqué au calcul de la marge.">
-                  <Select value={data.type} onChange={(v) => set('type', v)} error={errors.type} options={[{ v: '', l: '— Sélectionner —' }, ...Object.keys(FG_BY_TYPE).map((k) => ({ v: k, l: k }))]} />
+              <div className="flex flex-col gap-[18px]">
+                <Field label="Nom de l'affaire" req error={errors.nom && 'Champ obligatoire.'}>
+                  <Input placeholder="Ex. Réaménagement Siège — Lot CVC" value={data.nom} onChange={(e) => set('nom', e.target.value)} className={errors.nom ? 'border-danger' : ''} />
+                </Field>
+                <Field label="Client" req error={errors.client && 'Champ obligatoire.'}>
+                  <SearchInput placeholder="Rechercher ou saisir un client" value={data.client} onChange={(v) => set('client', v)} error={errors.client} />
+                </Field>
+                <Field label="Type de mission" req error={errors.type && 'Champ obligatoire.'} hint="Conditionne le taux de frais généraux appliqué au calcul de la marge.">
+                  <NativeSelect value={data.type} onChange={(e) => set('type', e.target.value)} className={errors.type ? 'border-danger' : ''}>
+                    <option value="">— Sélectionner —</option>
+                    {Object.keys(FG_BY_TYPE).map((k) => <option key={k} value={k}>{k}</option>)}
+                  </NativeSelect>
                 </Field>
                 {data.type && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 13px', borderRadius: T.rMd, background: T.accentSoft, border: `1px solid ${T.accent}33` }}>
-                    <span style={{ display: 'inline-flex', color: T.accentText }}><Icon name="info" size={15} /></span>
-                    <span style={{ font: `400 13px/1.4 ${T.font}`, color: T.accentText }}>Taux de frais généraux pour « {data.type} » : <strong>{fg} %</strong></span>
+                  <div className="flex items-center gap-[10px] px-[13px] py-[10px] rounded-md bg-brand-soft border border-brand/20">
+                    <span className="inline-flex text-positive"><Icon name="info" size={15} /></span>
+                    <span className="font-normal text-[13px] leading-[1.4] font-sans text-positive">Taux de frais généraux pour « {data.type} » : <strong>{fg} %</strong></span>
                   </div>
                 )}
               </div>
             </section>
             <section>
               <Eyebrow>Contexte</Eyebrow>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-                <Field label="Agence" req error={errors.agence}><Select value={data.agence} onChange={(v) => set('agence', v)} error={errors.agence} options={[{ v: 'Lyon', l: 'Agence Lyon' }, { v: 'Villeurbanne', l: 'Agence Villeurbanne' }, { v: 'Grenoble', l: 'Agence Grenoble' }]} /></Field>
-                <Field label="Statut initial"><Select value={data.statut} onChange={(v) => set('statut', v)} options={[{ v: 'En cours', l: 'En cours' }, { v: 'En attente', l: 'En attente' }, { v: 'Devis', l: 'Devis' }]} /></Field>
+              <div className="grid grid-cols-2 gap-[18px]">
+                <Field label="Agence" req error={errors.agence && 'Champ obligatoire.'}>
+                  <NativeSelect value={data.agence} onChange={(e) => set('agence', e.target.value)} className={errors.agence ? 'border-danger' : ''}>
+                    <option value="Lyon">Agence Lyon</option>
+                    <option value="Villeurbanne">Agence Villeurbanne</option>
+                    <option value="Grenoble">Agence Grenoble</option>
+                  </NativeSelect>
+                </Field>
+                <Field label="Statut initial">
+                  <NativeSelect value={data.statut} onChange={(e) => set('statut', e.target.value)}>
+                    <option value="En cours">En cours</option>
+                    <option value="En attente">En attente</option>
+                    <option value="Devis">Devis</option>
+                  </NativeSelect>
+                </Field>
               </div>
             </section>
             <section>
               <Eyebrow>Devis — optionnel</Eyebrow>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-                <Field label="Montant du devis" hint="Nécessaire au calcul du « reste à facturer »."><TextInput placeholder="0,00 €" value={data.devis} onChange={(v) => set('devis', v)} /></Field>
-                <Field label="Ou rattacher un devis existant"><TextInput placeholder="Rechercher un devis…" icon="search" value={data.devisRef} onChange={(v) => set('devisRef', v)} /></Field>
+              <div className="grid grid-cols-2 gap-[18px]">
+                <Field label="Montant du devis" hint="Nécessaire au calcul du « reste à facturer ».">
+                  <Input placeholder="0,00 €" value={data.devis} onChange={(e) => set('devis', e.target.value)} />
+                </Field>
+                <Field label="Ou rattacher un devis existant">
+                  <SearchInput placeholder="Rechercher un devis…" value={data.devisRef} onChange={(v) => set('devisRef', v)} />
+                </Field>
               </div>
             </section>
           </div>
-        </div>
-        <div style={{ padding: '16px 24px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <button onClick={onClose} style={{ height: 38, padding: '0 16px', borderRadius: T.rMd, cursor: 'pointer', background: T.cardBg, color: T.ink2, border: `1px solid ${T.borderInput}`, font: `500 14px/1 ${T.font}` }}>Annuler</button>
-          <button onClick={handleCreate} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 38, padding: '0 18px', borderRadius: T.rMd, cursor: 'pointer', background: T.accent, color: T.onAccent, border: `1px solid ${T.accent}`, font: `600 14px/1 ${T.font}` }}><Icon name="check" size={16} />Créer l'affaire</button>
-        </div>
-      </div>
-    </div>
+        </DialogBody>
+        <DialogFooter className="justify-between">
+          <Button variant="outline" onClick={onClose}>Annuler</Button>
+          <Button onClick={handleCreate}><Icon name="check" size={16} />Créer l'affaire</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,30 +1,29 @@
-export default function Avatar({ name, tone = 'light', size = 'sm' }) {
+import { memo } from 'react';
+import { cn } from '../lib/utils';
+
+const sizes = {
+  sm: 'w-7 h-7 text-xs',
+  md: 'w-[34px] h-[34px] text-sm-plus',
+  lg: 'w-10 h-10 text-md',
+};
+
+const tones = {
+  dark: 'bg-zinc-800 text-white',
+  light: 'bg-zinc-200 text-zinc-600',
+};
+
+const Avatar = memo(function Avatar({ name, tone = 'light', size = 'sm' }) {
   const initials = (name || '')
     .split(' ')
     .map((w) => w[0])
     .join('')
     .toUpperCase()
     .slice(0, 2);
-  const px = size === 'sm' ? 28 : size === 'md' ? 34 : 40;
-  const fs = size === 'sm' ? 11 : size === 'md' ? 12.5 : 14;
-  const bg = tone === 'dark' ? 'var(--zinc-800)' : 'var(--zinc-200)';
-  const color = tone === 'dark' ? '#fff' : 'var(--zinc-600)';
   return (
-    <span
-      style={{
-        width: px,
-        height: px,
-        borderRadius: '50%',
-        flex: 'none',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: bg,
-        color,
-        font: `var(--weight-semibold) ${fs}px/1 var(--font-sans)`,
-      }}
-    >
+    <span className={cn('rounded-full flex-none inline-flex items-center justify-center font-semibold leading-none font-sans', sizes[size], tones[tone])}>
       {initials}
     </span>
   );
-}
+});
+
+export default Avatar;

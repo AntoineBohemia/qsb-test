@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useCallback } from 'react';
 
 const RoleContext = createContext();

@@ -1,16 +1,15 @@
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
-import { T, buildVars } from '../data/theme';
 
 export default function AppLayout({ crumbs, band, current, children }) {
   return (
-    <div style={{ ...buildVars(T), fontFamily: T.font, height: '100vh', display: 'flex', overflow: 'hidden', background: 'var(--surface-app)' }}>
+    <div className="h-screen flex overflow-hidden bg-surface-app font-sans">
       <Sidebar current={current} />
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div className="flex-1 min-w-0 flex flex-col min-h-0">
         <Topbar crumbs={crumbs || []} />
         {band}
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <div className="flex-1 min-h-0 overflow-y-auto">
           {children || <Outlet />}
         </div>
       </div>

@@ -1,8 +1,14 @@
 import { useState, useRef } from 'react';
 import AppLayout from '../components/AppLayout';
 import Icon from '../components/Icon';
-import { T } from '../data/theme';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Field } from '@/components/ui/field';
+import { cn } from '@/lib/utils';
 import { RATES_BY_YEAR } from '../data/constants';
+import { useToast } from '../hooks/useToast';
 
 const CURRENT_YEAR = 2026;
 
@@ -12,11 +18,10 @@ const INIT_AGENCES = [
   { id: 3, nom: 'Agence Grenoble', ville: 'Grenoble', adresse: '15 bd Gambetta, 38000', responsable: 'T. Garnier', users: 1, affaires: 0 },
 ];
 
-// ─── Shared ─────────────────────────────────────────────────────────
 function Toast({ msg }) {
   if (!msg) return null;
   return (
-    <div style={{ position: 'fixed', bottom: 26, left: '50%', transform: 'translateX(-50%)', zIndex: 50, background: T.ink, color: '#fff', padding: '11px 18px', borderRadius: T.rMd, font: `500 13px/1 ${T.font}`, boxShadow: '0 8px 28px rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', gap: 9 }}>
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-4_5 py-2.5 rounded-md font-medium text-base shadow-lg flex items-center gap-2" role="status">
       <Icon name="check" size={15} />{msg}
     </div>
   );
@@ -25,19 +30,21 @@ function Toast({ msg }) {
 function RateInput({ value, onChange }) {
   const [f, setF] = useState(false);
   return (
-    <span style={{ position: 'relative', display: 'flex', alignItems: 'center', maxWidth: 120 }}>
+    <span className="relative flex items-center max-w-[120px]">
       <input value={value} inputMode="numeric" onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))} onFocus={() => setF(true)} onBlur={() => setF(false)}
-        style={{ height: 36, width: '100%', padding: '0 30px 0 12px', borderRadius: T.rMd, border: `1px solid ${f ? T.accent : T.borderInput}`, background: T.cardBg, font: `500 14px/1 ${T.font}`, color: T.ink, outline: 'none', boxShadow: f ? `0 0 0 3px ${T.accentSoft}` : 'none', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }} />
-      <span style={{ position: 'absolute', right: 12, font: `500 13px/1 ${T.font}`, color: T.ink3 }}>%</span>
+        className={cn(
+          'h-9 w-full pl-3 pr-[30px] rounded-md bg-surface-card font-medium text-sm leading-none font-sans text-ink outline-none text-right tabular-nums border',
+          f ? 'border-brand shadow-[0_0_0_3px_var(--brand-soft-bg)]' : 'border-border-input',
+        )} />
+      <span className="absolute right-3 font-medium text-[13px] leading-none font-sans text-ink3">%</span>
     </span>
   );
 }
 
 const th = (label, align) => (
-  <span style={{ font: `500 12px/1 ${T.font}`, color: T.ink3, textAlign: align || 'left', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{label}</span>
+  <span className={cn('font-medium text-xs leading-none font-sans text-ink3 uppercase tracking-[0.03em]', align === 'right' && 'text-right')}>{label}</span>
 );
 
-// ─── Section Taux ───────────────────────────────────────────────────
 function TauxSection({ fire, year }) {
   const readOnly = year !== CURRENT_YEAR;
   const [rows, setRows] = useState(RATES_BY_YEAR[CURRENT_YEAR].map((r) => ({ ...r })));
@@ -58,30 +65,30 @@ function TauxSection({ fire, year }) {
   return (
     <>
       {changed && !readOnly && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', marginBottom: 16, background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: T.rMd }}>
+        <div className="flex items-center gap-3 px-[18px] py-[14px] mb-4 bg-[#fff7ed] border border-[#fed7aa] rounded-md">
           <Icon name="alert-triangle" size={18} color="#c2410c" />
-          <span style={{ font: `400 13px/1.4 ${T.font}`, color: '#c2410c', flex: 1 }}>
+          <span className="font-normal text-[13px] leading-[1.4] font-sans text-[#c2410c] flex-1">
             La modification des taux pour {changedTypes.map((t) => `« ${t} »`).join(', ')} recalculera la marge de toutes les affaires actives concernées.
           </span>
-          <button onClick={() => setRows(orig.map((r) => ({ ...r })))} style={{ height: 32, padding: '0 12px', borderRadius: T.rSm, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `500 12px/1 ${T.font}`, color: T.ink2, cursor: 'pointer' }}>Annuler</button>
-          <button onClick={() => fire('Taux enregistrés avec succès.')} style={{ height: 32, padding: '0 12px', borderRadius: T.rSm, border: `1px solid ${T.accent}`, background: T.accent, color: '#fff', font: `600 12px/1 ${T.font}`, cursor: 'pointer' }}>Confirmer</button>
+          <Button variant="outline" size="xs" onClick={() => setRows(orig.map((r) => ({ ...r })))}>Annuler</Button>
+          <Button size="xs" onClick={() => fire('Taux enregistrés avec succès.')}>Confirmer</Button>
         </div>
       )}
 
-      <div style={{ background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: T.rLg, boxShadow: T.shadowSm, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: PCOLS, gap: 14, alignItems: 'center', padding: '11px 18px', background: T.sunken, borderBottom: `1px solid ${T.borderSubtle}` }}>
+      <div className="bg-surface-card border border-border-default rounded-lg shadow-sm overflow-hidden">
+        <div className="items-center gap-[14px] px-[18px] py-[11px] bg-surface-sunken border-b border-border-subtle" style={{ display: 'grid', gridTemplateColumns: PCOLS }}>
           {th('Type de mission')}{th('Frais généraux', 'right')}{th('Taux mission', 'right')}{th('Affaires', 'right')}
         </div>
         {displayRows.map((r, i) => (
-          <div key={r.type} style={{ display: 'grid', gridTemplateColumns: PCOLS, gap: 14, alignItems: 'center', padding: '12px 18px', borderTop: i ? `1px solid ${T.borderSubtle}` : 'none' }}>
-            <span style={{ font: `600 14px/1 ${T.font}`, color: T.ink }}>{r.type}</span>
+          <div key={r.type} className={cn('items-center gap-[14px] px-[18px] py-3', i && 'border-t border-border-subtle')} style={{ display: 'grid', gridTemplateColumns: PCOLS }}>
+            <span className="font-semibold text-sm leading-none font-sans text-ink">{r.type}</span>
             {readOnly
-              ? <span className="num" style={{ font: `500 14px/1 ${T.font}`, color: T.ink, textAlign: 'right' }}>{r.fg} %</span>
+              ? <span className="num font-medium text-sm leading-none font-sans text-ink text-right">{r.fg} %</span>
               : <RateInput value={r.fg} onChange={(v) => setRate(i, 'fg', v)} />}
             {readOnly
-              ? <span className="num" style={{ font: `500 14px/1 ${T.font}`, color: T.ink, textAlign: 'right' }}>{r.mission} %</span>
+              ? <span className="num font-medium text-sm leading-none font-sans text-ink text-right">{r.mission} %</span>
               : <RateInput value={r.mission} onChange={(v) => setRate(i, 'mission', v)} />}
-            <span className="num" style={{ font: `400 13px/1 ${T.font}`, color: T.ink2, textAlign: 'right' }}>{r.used} affaire{r.used > 1 ? 's' : ''}</span>
+            <span className="num font-normal text-[13px] leading-none font-sans text-ink2 text-right">{r.used} affaire{r.used > 1 ? 's' : ''}</span>
           </div>
         ))}
       </div>
@@ -89,7 +96,6 @@ function TauxSection({ fire, year }) {
   );
 }
 
-// ─── Section Agences ────────────────────────────────────────────────
 function AgenceModal({ agence, onClose, onSave }) {
   const isEdit = !!agence;
   const [d, setD] = useState(agence || { nom: '', ville: '', adresse: '', responsable: '' });
@@ -97,30 +103,34 @@ function AgenceModal({ agence, onClose, onSave }) {
   const set = (k, v) => { setD((x) => ({ ...x, [k]: v })); setErrors((e) => (e[k] ? { ...e, [k]: null } : e)); };
   const validate = () => { const e = {}; if (!d.nom) e.nom = true; if (!d.ville) e.ville = true; setErrors(e); return Object.keys(e).length === 0; };
 
-  const fi = { height: 38, padding: '0 12px', borderRadius: T.rMd, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `400 14px/1 ${T.font}`, color: T.ink, outline: 'none', width: '100%', boxSizing: 'border-box' };
-  const fl = { font: `500 12px/1 ${T.font}`, color: T.ink2, marginBottom: 7, display: 'block' };
-
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(20,25,30,0.42)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 0', zIndex: 40 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: 480, maxWidth: '92%', background: T.cardBg, borderRadius: T.rLg, boxShadow: '0 24px 70px rgba(0,0,0,0.34)', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', padding: '16px 22px', borderBottom: `1px solid ${T.borderSubtle}` }}>
-          <h3 style={{ font: `600 16px/1.2 ${T.font}`, color: T.ink, flex: 1 }}>{isEdit ? d.nom : 'Nouvelle agence'}</h3>
-          <span onClick={onClose} style={{ display: 'inline-flex', color: T.ink3, cursor: 'pointer' }}><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
-        <div style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <label><span style={fl}>Nom de l'agence <span style={{ color: '#d64a40' }}>*</span></span><input value={d.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Ex. : Agence Lyon" style={{ ...fi, borderColor: errors.nom ? '#d64a40' : T.borderInput }} /></label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-            <label><span style={fl}>Ville <span style={{ color: '#d64a40' }}>*</span></span><input value={d.ville} onChange={(e) => set('ville', e.target.value)} style={{ ...fi, borderColor: errors.ville ? '#d64a40' : T.borderInput }} /></label>
-            <label><span style={fl}>Responsable</span><input value={d.responsable} onChange={(e) => set('responsable', e.target.value)} style={fi} /></label>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[480px]">
+        <DialogHeader onClose>
+          <DialogTitle className="text-base">{isEdit ? d.nom : 'Nouvelle agence'}</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="px-[22px] py-[18px] flex flex-col gap-4">
+          <Field label="Nom de l'agence" req>
+            <Input value={d.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Ex. : Agence Lyon" className={errors.nom ? 'border-danger' : ''} />
+          </Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Ville" req>
+              <Input value={d.ville} onChange={(e) => set('ville', e.target.value)} className={errors.ville ? 'border-danger' : ''} />
+            </Field>
+            <Field label="Responsable">
+              <Input value={d.responsable} onChange={(e) => set('responsable', e.target.value)} />
+            </Field>
           </div>
-          <label><span style={fl}>Adresse</span><input value={d.adresse} onChange={(e) => set('adresse', e.target.value)} placeholder="Rue, code postal, ville" style={fi} /></label>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '14px 22px', borderTop: `1px solid ${T.borderSubtle}`, background: T.sunken }}>
-          <button onClick={onClose} style={{ height: 36, padding: '0 14px', borderRadius: T.rSm, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `500 13px/1 ${T.font}`, color: T.ink2, cursor: 'pointer' }}>Annuler</button>
-          <button onClick={() => { if (validate()) onSave(d); }} style={{ height: 36, padding: '0 14px', borderRadius: T.rSm, border: `1px solid ${T.accent}`, background: T.accent, font: `600 13px/1 ${T.font}`, color: '#fff', cursor: 'pointer' }}><Icon name="check" size={15} style={{ marginRight: 4 }} />Enregistrer</button>
-        </div>
-      </div>
-    </div>
+          <Field label="Adresse">
+            <Input value={d.adresse} onChange={(e) => set('adresse', e.target.value)} placeholder="Rue, code postal, ville" />
+          </Field>
+        </DialogBody>
+        <DialogFooter className="justify-end">
+          <Button variant="outline" size="sm" onClick={onClose}>Annuler</Button>
+          <Button size="sm" onClick={() => { if (validate()) onSave(d); }}><Icon name="check" size={15} />Enregistrer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -153,30 +163,30 @@ function AgencesSection({ fire, modal, setModal }) {
 
   return (
     <>
-      <div style={{ background: T.cardBg, border: `1px solid ${T.border}`, borderRadius: T.rLg, boxShadow: T.shadowSm, overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: ACOLS, gap: 14, alignItems: 'center', padding: '11px 18px', background: T.sunken, borderBottom: `1px solid ${T.borderSubtle}` }}>
+      <div className="bg-surface-card border border-border-default rounded-lg shadow-sm overflow-hidden">
+        <div className="items-center gap-[14px] px-[18px] py-[11px] bg-surface-sunken border-b border-border-subtle" style={{ display: 'grid', gridTemplateColumns: ACOLS }}>
           {th('Nom')}{th('Ville')}{th('Adresse')}{th('Responsable')}{th('Users', 'right')}{th('Affaires', 'right')}<span />
         </div>
         {agences.map((a, i) => (
-          <div key={a.id} style={{ display: 'grid', gridTemplateColumns: ACOLS, gap: 14, alignItems: 'center', padding: '12px 18px', borderTop: i ? `1px solid ${T.borderSubtle}` : 'none' }}>
-            <span style={{ font: `600 14px/1 ${T.font}`, color: T.ink }}>{a.nom}</span>
-            <span style={{ font: `400 13px/1 ${T.font}`, color: T.ink2 }}>{a.ville}</span>
-            <span style={{ font: `400 13px/1 ${T.font}`, color: T.ink3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.adresse || '—'}</span>
-            <span style={{ font: `400 13px/1 ${T.font}`, color: T.ink2 }}>{a.responsable || '—'}</span>
-            <span className="num" style={{ font: `500 13px/1 ${T.font}`, color: T.ink, textAlign: 'right' }}>{a.users}</span>
-            <span className="num" style={{ font: `500 13px/1 ${T.font}`, color: T.ink, textAlign: 'right' }}>{a.affaires}</span>
-            <span style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, color: T.ink3 }}>
-              <span style={{ cursor: 'pointer' }} onClick={() => setModal(a.id)}><Icon name="pencil" size={14} /></span>
+          <div key={a.id} className={cn('items-center gap-[14px] px-[18px] py-3', i && 'border-t border-border-subtle')} style={{ display: 'grid', gridTemplateColumns: ACOLS }}>
+            <span className="font-semibold text-sm leading-none font-sans text-ink">{a.nom}</span>
+            <span className="font-normal text-[13px] leading-none font-sans text-ink2">{a.ville}</span>
+            <span className="font-normal text-[13px] leading-none font-sans text-ink3 overflow-hidden text-ellipsis whitespace-nowrap">{a.adresse || '—'}</span>
+            <span className="font-normal text-[13px] leading-none font-sans text-ink2">{a.responsable || '—'}</span>
+            <span className="num font-medium text-[13px] leading-none font-sans text-ink text-right">{a.users}</span>
+            <span className="num font-medium text-[13px] leading-none font-sans text-ink text-right">{a.affaires}</span>
+            <span className="flex justify-end gap-[10px] text-ink3">
+              <span className="cursor-pointer" onClick={() => setModal(a.id)}><Icon name="pencil" size={14} /></span>
               {deleting === a.id ? (
-                <span style={{ display: 'flex', gap: 6 }}>
-                  <span onClick={() => handleDelete(a.id)} style={{ cursor: 'pointer', color: '#d64a40', font: `600 12px/1 ${T.font}` }}>Oui</span>
-                  <span onClick={() => setDeleting(null)} style={{ cursor: 'pointer', font: `500 12px/1 ${T.font}` }}>Non</span>
+                <span className="flex gap-[6px]">
+                  <span onClick={() => handleDelete(a.id)} className="cursor-pointer text-danger font-semibold text-xs leading-none font-sans">Oui</span>
+                  <span onClick={() => setDeleting(null)} className="cursor-pointer font-medium text-xs leading-none font-sans">Non</span>
                 </span>
               ) : (
                 <span
                   title={hasData(a) ? 'Impossible : des utilisateurs ou affaires sont rattachés' : 'Supprimer'}
                   onClick={hasData(a) ? undefined : () => setDeleting(a.id)}
-                  style={{ cursor: hasData(a) ? 'not-allowed' : 'pointer', opacity: hasData(a) ? 0.35 : 1 }}>
+                  className={cn(hasData(a) ? 'cursor-not-allowed opacity-35' : 'cursor-pointer')}>
                   <Icon name="trash-2" size={14} />
                 </span>
               )}
@@ -190,52 +200,44 @@ function AgencesSection({ fire, modal, setModal }) {
   );
 }
 
-// ─── Page principale avec tabs ──────────────────────────────────────
 export default function Parametrage() {
   const [tab, setTab] = useState('taux');
   const [year, setYear] = useState(CURRENT_YEAR);
-  const [toast, setToast] = useState(null);
-  const tRef = useRef();
-  const fire = (m) => { setToast(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), 2200); };
+  const { message: toast, fire } = useToast();
   const readOnly = year !== CURRENT_YEAR;
   const [agenceModal, setAgenceModal] = useState(null);
 
   return (
     <AppLayout crumbs={['Paramétrage', tab === 'taux' ? 'Taux' : 'Agences']}>
-      <div style={{ padding: '24px 30px' }}>
-        <h1 style={{ font: `600 28px/1.1 ${T.font}`, color: T.ink, letterSpacing: '-0.015em', marginBottom: 12 }}>Paramétrage</h1>
-        <div style={{ display: 'flex', alignItems: 'center', borderBottom: `1px solid ${T.border}`, marginBottom: 20 }}>
-          <div style={{ display: 'flex', gap: 4 }}>
-            {[{ id: 'taux', label: 'Taux', icon: 'trending-up' }, { id: 'agences', label: 'Agences', icon: 'building' }].map((t) => {
-              const on = tab === t.id;
-              return (
-                <button key={t.id} onClick={() => setTab(t.id)}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '9px 14px 11px', border: 'none', background: 'transparent', cursor: 'pointer', font: `${on ? 600 : 500} 14px/1 ${T.font}`, color: on ? T.accentText : T.ink2, boxShadow: on ? `inset 0 -2px 0 ${T.accent}` : 'inset 0 -2px 0 transparent', transition: 'color .12s, box-shadow .12s' }}>
-                  <Icon name={t.icon} size={16} color={on ? T.accent : T.ink3} />{t.label}
-                </button>
-              );
-            })}
+      <div className="p-6 px-[30px]">
+        <h1 className="font-semibold text-[28px] leading-[1.1] font-sans text-ink tracking-[-0.015em] mb-3">Paramétrage</h1>
+        <Tabs value={tab} onValueChange={setTab} className="mb-5">
+          <div className="flex items-center">
+            <TabsList>
+              <TabsTrigger value="taux"><Icon name="trending-up" size={16} />Taux</TabsTrigger>
+              <TabsTrigger value="agences"><Icon name="building" size={16} />Agences</TabsTrigger>
+            </TabsList>
+            <div className="flex-1" />
+            {tab === 'taux' && (
+              <div className="flex items-center gap-[10px] pb-[6px]">
+                <select value={year} onChange={(e) => setYear(parseInt(e.target.value))}
+                  className="h-8 pl-[10px] pr-[26px] rounded-sm border border-border-input bg-surface-card font-medium text-[13px] leading-none font-sans text-ink appearance-none cursor-pointer outline-none">
+                  {Object.keys(RATES_BY_YEAR).sort().reverse().map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+                {readOnly && (
+                  <span className="inline-flex items-center gap-[6px] px-[9px] py-[3px] rounded-sm bg-surface-sunken border border-border-default font-medium text-[11px] leading-none font-sans text-ink3">
+                    <Icon name="eye" size={12} />Lecture seule
+                  </span>
+                )}
+              </div>
+            )}
+            {tab === 'agences' && (
+              <Button variant="outline" size="xs" className="mb-[6px]" onClick={() => setAgenceModal('add')}><Icon name="plus" size={15} />Ajouter</Button>
+            )}
           </div>
-          <div style={{ flex: 1 }} />
-          {tab === 'taux' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 6 }}>
-              <select value={year} onChange={(e) => setYear(parseInt(e.target.value))}
-                style={{ height: 32, padding: '0 26px 0 10px', borderRadius: T.rSm, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `500 13px/1 ${T.font}`, color: T.ink, appearance: 'none', cursor: 'pointer', outline: 'none' }}>
-                {Object.keys(RATES_BY_YEAR).sort().reverse().map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-              {readOnly && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '3px 9px', borderRadius: T.rSm, background: T.sunken, border: `1px solid ${T.border}`, font: `500 11px/1 ${T.font}`, color: T.ink3 }}>
-                  <Icon name="eye" size={12} />Lecture seule
-                </span>
-              )}
-            </div>
-          )}
-          {tab === 'agences' && (
-            <button onClick={() => setAgenceModal('add')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 13px', marginBottom: 6, borderRadius: T.rSm, border: `1px solid ${T.borderInput}`, background: T.cardBg, font: `500 13px/1 ${T.font}`, color: T.ink2, cursor: 'pointer' }}><Icon name="plus" size={15} />Ajouter</button>
-          )}
-        </div>
-
-        {tab === 'taux' ? <TauxSection fire={fire} year={year} /> : <AgencesSection fire={fire} modal={agenceModal} setModal={setAgenceModal} />}
+          <TabsContent value="taux"><TauxSection fire={fire} year={year} /></TabsContent>
+          <TabsContent value="agences"><AgencesSection fire={fire} modal={agenceModal} setModal={setAgenceModal} /></TabsContent>
+        </Tabs>
       </div>
       <Toast msg={toast} />
     </AppLayout>
