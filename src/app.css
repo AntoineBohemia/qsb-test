@@ -27,7 +27,7 @@
   --muted-foreground: var(--text-muted);
   --accent: var(--surface-hover);
   --accent-foreground: var(--text-primary);
-  --destructive: #d64a40;
+  --destructive: var(--red-500);
   --destructive-foreground: #ffffff;
   --border: var(--border-default);
   --input: var(--border-input);
@@ -37,39 +37,48 @@
 
 /* Map our CSS tokens into the Tailwind 4 theme */
 @theme {
-  /* Colors — QSB custom tokens */
+  /* ── QSB design tokens ─────────────────────────────── */
+
+  /* Brand */
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-soft: var(--brand-soft-bg);
   --color-brand-tint: var(--brand-tint);
   --color-on-brand: var(--on-brand);
 
+  /* Surfaces */
   --color-surface-app: var(--surface-app);
   --color-surface-card: var(--surface-card);
   --color-surface-sunken: var(--surface-sunken);
   --color-surface-hover: var(--surface-hover);
 
+  /* Text */
   --color-ink: var(--text-primary);
   --color-ink2: var(--text-secondary);
   --color-ink3: var(--text-muted);
   --color-eyebrow: var(--text-eyebrow);
 
+  /* Borders */
   --color-border-default: var(--border-default);
   --color-border-subtle: var(--border-subtle);
   --color-border-input: var(--border-input);
   --color-border-strong: var(--border-strong);
 
+  /* Semantic */
   --color-positive: var(--positive);
   --color-negative: var(--negative);
-  --color-warning: var(--warning-text);
-
-  --color-danger: #d64a40;
+  --color-danger: var(--red-500);
   --color-danger-bg: #fef2f2;
+  --color-warning-text: var(--warn-700);
+  --color-warning-bg: var(--warn-50);
+  --color-warning-border: var(--warn-200);
+  --color-avoir-bg: #fef8f8;
 
+  /* Sidebar */
   --color-sidebar: var(--surface-sidebar);
   --color-sidebar-active: var(--surface-sidebar-active);
 
-  /* Colors — shadcn semantic (so Tailwind classes like bg-primary work) */
+  /* ── shadcn semantic ───────────────────────────────── */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -90,20 +99,42 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Radii */
+  /* ── Radii ─────────────────────────────────────────── */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
 
-  /* Shadows */
+  /* ── Shadows ───────────────────────────────────────── */
   --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
   --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05), 0 1px 3px rgba(24, 24, 27, 0.04);
   --shadow-md: 0 2px 4px rgba(24, 24, 27, 0.05), 0 4px 12px rgba(24, 24, 27, 0.06);
   --shadow-lg: 0 8px 24px rgba(24, 24, 27, 0.08), 0 2px 6px rgba(24, 24, 27, 0.05);
   --shadow-overlay: 0 16px 48px rgba(24, 24, 27, 0.16), 0 4px 12px rgba(24, 24, 27, 0.08);
 
-  /* Font family */
+  /* ── Font family ───────────────────────────────────── */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* ── Extended text sizes (reduce arbitrary values) ─── */
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-xs-plus: 11.5px;
+  --text-sm: 12px;
+  --text-sm-plus: 12.5px;
+  --text-base: 13px;
+  --text-base-plus: 13.5px;
+  --text-md: 14px;
+  --text-md-plus: 15px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 24px;
+  --text-4xl: 27px;
+  --text-5xl: 28px;
+
+  /* ── Extended spacing (reduce arbitrary values) ───── */
+  --spacing-4_5: 18px;
+  --spacing-5_5: 22px;
+  --spacing-7_5: 30px;
 }

@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { cn } from '../lib/utils';
 
 const sizes = {
-  sm: 'w-7 h-7 text-[11px]',
-  md: 'w-[34px] h-[34px] text-[12.5px]',
-  lg: 'w-10 h-10 text-sm',
+  sm: 'w-7 h-7 text-xs',
+  md: 'w-[34px] h-[34px] text-sm-plus',
+  lg: 'w-10 h-10 text-md',
 };
 
 const tones = {
@@ -11,7 +12,7 @@ const tones = {
   light: 'bg-zinc-200 text-zinc-600',
 };
 
-export default function Avatar({ name, tone = 'light', size = 'sm' }) {
+const Avatar = memo(function Avatar({ name, tone = 'light', size = 'sm' }) {
   const initials = (name || '')
     .split(' ')
     .map((w) => w[0])
@@ -23,4 +24,6 @@ export default function Avatar({ name, tone = 'light', size = 'sm' }) {
       {initials}
     </span>
   );
-}
+});
+
+export default Avatar;

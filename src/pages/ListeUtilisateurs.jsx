@@ -13,7 +13,7 @@ const UCOLS = 'minmax(190px,1.5fr) minmax(190px,1.7fr) 128px 168px 110px 104px 3
 
 function UStatus({ actif }) {
   return (
-    <Badge variant="default" className="gap-[6px]">
+    <Badge variant={actif ? 'brand' : 'default'} className="gap-[6px] justify-self-center">
       <span className={cn('w-[6px] h-[6px] rounded-full', actif ? 'bg-brand' : 'bg-ink3')} />{actif ? 'Actif' : 'Inactif'}
     </Badge>
   );

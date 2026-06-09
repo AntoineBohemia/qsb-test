@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Field } from '@/components/ui/field';
 import { cn } from '@/lib/utils';
 import { RATES_BY_YEAR } from '../data/constants';
+import { useToast } from '../hooks/useToast';
 
 const CURRENT_YEAR = 2026;
 
@@ -20,7 +21,7 @@ const INIT_AGENCES = [
 function Toast({ msg }) {
   if (!msg) return null;
   return (
-    <div className="fixed bottom-[26px] left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-[18px] py-[11px] rounded-md font-medium text-[13px] leading-none font-sans shadow-lg flex items-center gap-[9px]">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-ink text-white px-4_5 py-2.5 rounded-md font-medium text-base shadow-lg flex items-center gap-2" role="status">
       <Icon name="check" size={15} />{msg}
     </div>
   );
@@ -202,9 +203,7 @@ function AgencesSection({ fire, modal, setModal }) {
 export default function Parametrage() {
   const [tab, setTab] = useState('taux');
   const [year, setYear] = useState(CURRENT_YEAR);
-  const [toast, setToast] = useState(null);
-  const tRef = useRef();
-  const fire = (m) => { setToast(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToast(null), 2200); };
+  const { message: toast, fire } = useToast();
   const readOnly = year !== CURRENT_YEAR;
   const [agenceModal, setAgenceModal] = useState(null);
 
