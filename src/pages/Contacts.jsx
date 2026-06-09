@@ -2,7 +2,14 @@ import { useState, useRef } from 'react';
 import AppLayout from '../components/AppLayout';
 import Icon from '../components/Icon';
 import Avatar from '../components/Avatar';
-import { cn } from '../lib/utils';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogTitle } from '@/components/ui/dialog';
+import { NativeSelect, FilterSelect } from '@/components/ui/select';
+import { Field, Eyebrow } from '@/components/ui/field';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 const FAMILLES = ['ARCHITECTE','MOA PUBLIC','MOA PRIVEE','M.O.E','FOURNISSEU','BET BÉTON','BET FLUIDE','BET METAL','BET BOIS','BET ACOUST','BE GÉNÉRAL','ECONOMISTE','OPC','SPS','AMO','G-O','CHARPENTE','COUVREUR','PLOMBIER','ELEC','CLIM','SERRURIER','MENUISIER','ETANCHEUR','ENT GNRALE','PAYSAGISTE','CUISINISTE','LAMELLISTE','DEMOL','MAIRIE','SYNDIC','TRIBUNAL','EXPERT','AVOCAT','COMPTABLE','ASSURANCE','INTERPRO','LOGICIELS','FABRICANT','DISTRIBUT','EQUIPEMENT','SOLAIRE','THERMICIEN','DIAGNOSTIC','GÉOTECHNIC','BIM MANAGE','SCAN','B.D.C','PRESSE','FORMATEUR','INTERIM'];
 const CIVILITES = ['Monsieur', 'Madame'];
@@ -28,36 +35,11 @@ const INIT_INDIVIDUS = [
   { id: 6, societeId: 5, civilite: 'Monsieur', nom: 'Vidal', prenom: 'Christophe', fonction: 'Gérant', email: 'contact@bet-thermique.fr', telStd: '04 78 44 90 12', telDirect: '', portable: '06 56 78 90 12', fax: '04 78 44 90 13', numContact: 'CT-006' },
 ];
 
-const inputCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-border-input';
-const inputErrCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-danger';
-const labelCls = 'font-medium text-xs leading-none font-sans text-ink2 mb-[7px] block';
-const selectCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-border-input appearance-none cursor-pointer';
-
-function Eyebrow({ children }) {
-  return <div className="font-semibold text-[11px] leading-none font-sans tracking-[0.05em] uppercase text-eyebrow mb-[14px]">{children}</div>;
-}
-
 function TypePill({ type }) {
   return (
-    <span className="inline-flex items-center gap-[6px] px-[9px] py-[2px] rounded-full border border-border-default bg-surface-card font-medium text-[11.5px] leading-none font-sans text-ink2 whitespace-nowrap">
+    <Badge variant="default" className="gap-[6px]">
       <span className="w-[6px] h-[6px] rounded-full" style={{ background: TYPE_COLOR[type] }} />{type}
-    </span>
-  );
-}
-
-function FilterSelect({ label, value, onChange, options }) {
-  const on = !!value;
-  const chevronSvg = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>\")";
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value)}
-      className={cn(
-        'appearance-none h-9 pl-3 pr-[30px] rounded-md border font-medium text-[13px] leading-none font-sans cursor-pointer outline-none bg-no-repeat',
-        on ? 'border-brand bg-brand-soft text-positive' : 'border-border-input bg-surface-card text-ink2',
-      )}
-      style={{ backgroundImage: chevronSvg, backgroundPosition: 'right 10px center' }}>
-      <option value="">{label}</option>
-      {options.map((o) => <option key={o} value={o}>{o}</option>)}
-    </select>
+    </Badge>
   );
 }
 
@@ -70,71 +52,80 @@ function IndividuModal({ individu, onClose, onSave, societes }) {
   const validate = () => { const e = {}; if (!d.nom) e.nom = true; if (!d.prenom) e.prenom = true; if (!d.societeId) e.societeId = true; setErrors(e); return Object.keys(e).length === 0; };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 bg-black/[0.42] flex items-center justify-center p-10 z-50">
-      <div onClick={(e) => e.stopPropagation()} className="w-[580px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden flex flex-col max-h-[calc(100vh-80px)]">
-        <div className="flex items-center px-[22px] py-4 border-b border-border-subtle">
-          <h3 className="font-semibold text-base leading-[1.2] font-sans text-ink flex-1">{isEdit ? `${d.prenom} ${d.nom}` : 'Nouveau contact'}</h3>
-          <span onClick={onClose} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
-        <div className="px-[22px] py-[18px] overflow-y-auto flex flex-col gap-5">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[580px] z-50">
+        <DialogHeader onClose>
+          <DialogTitle className="text-base">{isEdit ? `${d.prenom} ${d.nom}` : 'Nouveau contact'}</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="px-[22px] py-[18px] flex flex-col gap-5">
           <section>
             <Eyebrow>Identité</Eyebrow>
             <div className="grid gap-[14px] mb-[14px]" style={{ gridTemplateColumns: '120px 1fr 1fr' }}>
-              <label><span className={labelCls}>Civilité</span><select value={d.civilite} onChange={(e) => set('civilite', e.target.value)} className={selectCls}><option value="">—</option>{CIVILITES.map((c) => <option key={c}>{c}</option>)}</select></label>
-              <label><span className={labelCls}>Prénom <span className="text-danger">*</span></span><input value={d.prenom} onChange={(e) => set('prenom', e.target.value)} className={errors.prenom ? inputErrCls : inputCls} /></label>
-              <label><span className={labelCls}>Nom <span className="text-danger">*</span></span><input value={d.nom} onChange={(e) => set('nom', e.target.value)} className={errors.nom ? inputErrCls : inputCls} /></label>
+              <Field label="Civilité">
+                <NativeSelect value={d.civilite} onChange={(e) => set('civilite', e.target.value)}><option value="">—</option>{CIVILITES.map((c) => <option key={c}>{c}</option>)}</NativeSelect>
+              </Field>
+              <Field label="Prénom" req>
+                <Input value={d.prenom} onChange={(e) => set('prenom', e.target.value)} className={errors.prenom ? 'border-danger' : ''} />
+              </Field>
+              <Field label="Nom" req>
+                <Input value={d.nom} onChange={(e) => set('nom', e.target.value)} className={errors.nom ? 'border-danger' : ''} />
+              </Field>
             </div>
             <div className="grid grid-cols-2 gap-[14px]">
-              <label><span className={labelCls}>Fonction</span><input value={d.fonction} onChange={(e) => set('fonction', e.target.value)} placeholder="Ex. : Directeur technique" className={inputCls} /></label>
-              <label><span className={labelCls}>Société rattachée <span className="text-danger">*</span></span>
-                <select value={d.societeId} onChange={(e) => set('societeId', parseInt(e.target.value) || '')} className={cn(selectCls, errors.societeId && '!border-danger')}>
+              <Field label="Fonction">
+                <Input value={d.fonction} onChange={(e) => set('fonction', e.target.value)} placeholder="Ex. : Directeur technique" />
+              </Field>
+              <Field label="Société rattachée" req>
+                <NativeSelect value={d.societeId} onChange={(e) => set('societeId', parseInt(e.target.value) || '')} className={errors.societeId ? 'border-danger' : ''}>
                   <option value="">— Sélectionner —</option>
                   {societes.map((s) => <option key={s.id} value={s.id}>{s.raison}</option>)}
-                </select>
-              </label>
+                </NativeSelect>
+              </Field>
             </div>
             <div className="mt-[14px]">
-              <label><span className={labelCls}>N° contact (réf. interne)</span><input value={d.numContact} onChange={(e) => set('numContact', e.target.value)} placeholder="CT-…" className={cn(inputCls, 'max-w-[200px]')} /></label>
+              <Field label="N° contact (réf. interne)">
+                <Input value={d.numContact} onChange={(e) => set('numContact', e.target.value)} placeholder="CT-…" className="max-w-[200px]" />
+              </Field>
             </div>
           </section>
-          <div className="h-px bg-border-subtle" />
+          <Separator />
           <section>
             <Eyebrow>Coordonnées</Eyebrow>
             <div className="flex flex-col gap-[14px]">
-              <label><span className={labelCls}>Email</span><input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" className={inputCls} /></label>
+              <Field label="Email"><Input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" /></Field>
               <div className="grid grid-cols-2 gap-[14px]">
-                <label><span className={labelCls}>Téléphone standard</span><input value={d.telStd} onChange={(e) => set('telStd', e.target.value)} className={inputCls} /></label>
-                <label><span className={labelCls}>Ligne directe</span><input value={d.telDirect} onChange={(e) => set('telDirect', e.target.value)} className={inputCls} /></label>
+                <Field label="Téléphone standard"><Input value={d.telStd} onChange={(e) => set('telStd', e.target.value)} /></Field>
+                <Field label="Ligne directe"><Input value={d.telDirect} onChange={(e) => set('telDirect', e.target.value)} /></Field>
               </div>
               <div className="grid grid-cols-2 gap-[14px]">
-                <label><span className={labelCls}>Portable</span><input value={d.portable} onChange={(e) => set('portable', e.target.value)} className={inputCls} /></label>
-                <label className="opacity-60"><span className={labelCls}>Fax</span><input value={d.fax} onChange={(e) => set('fax', e.target.value)} className={inputCls} /></label>
+                <Field label="Portable"><Input value={d.portable} onChange={(e) => set('portable', e.target.value)} /></Field>
+                <Field label="Fax" className="opacity-60"><Input value={d.fax} onChange={(e) => set('fax', e.target.value)} /></Field>
               </div>
             </div>
           </section>
-          <button onClick={() => setShowAddr(!showAddr)} className="flex items-center gap-[6px] bg-transparent border-none cursor-pointer font-medium text-xs leading-none font-sans text-ink3 p-0">
+          <Button variant="ghost" size="xs" className="justify-start p-0" onClick={() => setShowAddr(!showAddr)}>
             <Icon name={showAddr ? 'chevron-down' : 'chevron-right'} size={14} />Adresse individuelle (si différente de la société)
-          </button>
+          </Button>
           {showAddr && (
             <section>
               <div className="flex flex-col gap-[14px]">
-                <label><span className={labelCls}>Adresse ligne 1</span><input value={d.adresse1 || ''} onChange={(e) => set('adresse1', e.target.value)} className={inputCls} /></label>
-                <label><span className={labelCls}>Adresse ligne 2</span><input value={d.adresse2 || ''} onChange={(e) => set('adresse2', e.target.value)} className={inputCls} /></label>
+                <Field label="Adresse ligne 1"><Input value={d.adresse1 || ''} onChange={(e) => set('adresse1', e.target.value)} /></Field>
+                <Field label="Adresse ligne 2"><Input value={d.adresse2 || ''} onChange={(e) => set('adresse2', e.target.value)} /></Field>
                 <div className="grid gap-[14px]" style={{ gridTemplateColumns: '120px 1fr 1fr' }}>
-                  <label><span className={labelCls}>CP</span><input value={d.cp || ''} onChange={(e) => set('cp', e.target.value)} className={inputCls} /></label>
-                  <label><span className={labelCls}>Ville</span><input value={d.ville || ''} onChange={(e) => set('ville', e.target.value)} className={inputCls} /></label>
-                  <label><span className={labelCls}>Pays</span><input value={d.pays || 'France'} onChange={(e) => set('pays', e.target.value)} className={inputCls} /></label>
+                  <Field label="CP"><Input value={d.cp || ''} onChange={(e) => set('cp', e.target.value)} /></Field>
+                  <Field label="Ville"><Input value={d.ville || ''} onChange={(e) => set('ville', e.target.value)} /></Field>
+                  <Field label="Pays"><Input value={d.pays || 'France'} onChange={(e) => set('pays', e.target.value)} /></Field>
                 </div>
               </div>
             </section>
           )}
-        </div>
-        <div className="flex justify-end gap-2 px-[22px] py-[14px] border-t border-border-subtle bg-surface-sunken">
-          <button onClick={onClose} className="h-[38px] px-[14px] rounded-md cursor-pointer bg-surface-card text-ink2 border border-border-input font-medium text-sm leading-none font-sans">Annuler</button>
-          <button onClick={() => { if (validate()) onSave(d); }} className="inline-flex items-center gap-2 h-[38px] px-[18px] rounded-md cursor-pointer bg-brand text-on-brand border border-brand font-semibold text-sm leading-none font-sans"><Icon name="check" size={16} />Enregistrer</button>
-        </div>
-      </div>
-    </div>
+        </DialogBody>
+        <DialogFooter className="justify-end">
+          <Button variant="outline" onClick={onClose}>Annuler</Button>
+          <Button onClick={() => { if (validate()) onSave(d); }}><Icon name="check" size={16} />Enregistrer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -149,55 +140,54 @@ function SocieteModal({ contact, onClose, onSave, individus, onAddIndividu, onEd
   const rattaches = isEdit ? individus.filter((i) => i.societeId === contact.id) : [];
 
   return (
-    <div onClick={onClose} className="fixed inset-0 bg-black/[0.42] flex items-center justify-center p-10 z-40">
-      <div onClick={(e) => e.stopPropagation()} className="w-[660px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden flex flex-col max-h-[calc(100vh-80px)]">
-        <div className="flex items-center px-6 py-[18px] border-b border-border-subtle">
-          <h2 className="font-semibold text-lg leading-[1.2] font-sans text-ink flex-1">{isEdit ? d.raison : 'Nouveau contact'}</h2>
-          <span onClick={onClose} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={20} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
-        <div className="p-6 overflow-y-auto flex flex-col gap-[22px]">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[660px]">
+        <DialogHeader onClose>
+          <DialogTitle>{isEdit ? d.raison : 'Nouveau contact'}</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="flex flex-col gap-[22px]">
           <section>
             <Eyebrow>Identité</Eyebrow>
             <div className="flex flex-col gap-4">
               <div className="grid gap-4" style={{ gridTemplateColumns: '1fr 140px' }}>
-                <label><span className={labelCls}>Raison sociale <span className="text-danger">*</span></span><input value={d.raison} onChange={(e) => set('raison', e.target.value)} className={errors.raison ? inputErrCls : inputCls} /></label>
-                <label><span className={labelCls}>Type</span><select value={d.type} onChange={(e) => set('type', e.target.value)} className={selectCls}><option>Client</option><option>Fournisseur</option></select></label>
+                <Field label="Raison sociale" req><Input value={d.raison} onChange={(e) => set('raison', e.target.value)} className={errors.raison ? 'border-danger' : ''} /></Field>
+                <Field label="Type"><NativeSelect value={d.type} onChange={(e) => set('type', e.target.value)}><option>Client</option><option>Fournisseur</option></NativeSelect></Field>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <label><span className={labelCls}>N° référence <span className="text-danger">*</span></span><input value={d.numRef} onChange={(e) => set('numRef', e.target.value)} placeholder="CL-… / FO-…" className={errors.numRef ? inputErrCls : inputCls} /></label>
-                <label><span className={labelCls}>Catégorie / Secteur</span><select value={d.categorie} onChange={(e) => set('categorie', e.target.value)} className={selectCls}><option value="">— Sélectionner —</option>{FAMILLES.map((f) => <option key={f} value={f}>{f}</option>)}</select></label>
+                <Field label="N° référence" req><Input value={d.numRef} onChange={(e) => set('numRef', e.target.value)} placeholder="CL-… / FO-…" className={errors.numRef ? 'border-danger' : ''} /></Field>
+                <Field label="Catégorie / Secteur"><NativeSelect value={d.categorie} onChange={(e) => set('categorie', e.target.value)}><option value="">— Sélectionner —</option>{FAMILLES.map((f) => <option key={f} value={f}>{f}</option>)}</NativeSelect></Field>
               </div>
             </div>
           </section>
-          <div className="h-px bg-border-subtle" />
+          <Separator />
           <section>
             <Eyebrow>Coordonnées</Eyebrow>
             <div className="flex flex-col gap-4">
-              <label><span className={labelCls}>Adresse ligne 1</span><input value={d.adresse1} onChange={(e) => set('adresse1', e.target.value)} className={inputCls} /></label>
-              <label><span className={labelCls}>Adresse ligne 2</span><input value={d.adresse2} onChange={(e) => set('adresse2', e.target.value)} placeholder="Complément" className={inputCls} /></label>
+              <Field label="Adresse ligne 1"><Input value={d.adresse1} onChange={(e) => set('adresse1', e.target.value)} /></Field>
+              <Field label="Adresse ligne 2"><Input value={d.adresse2} onChange={(e) => set('adresse2', e.target.value)} placeholder="Complément" /></Field>
               <div className="grid gap-4" style={{ gridTemplateColumns: '120px 1fr 1fr' }}>
-                <label><span className={labelCls}>Code postal</span><input value={d.cp} onChange={(e) => set('cp', e.target.value)} className={inputCls} /></label>
-                <label><span className={labelCls}>Ville</span><input value={d.ville} onChange={(e) => set('ville', e.target.value)} className={inputCls} /></label>
-                <label><span className={labelCls}>Pays</span><input value={d.pays} onChange={(e) => set('pays', e.target.value)} className={inputCls} /></label>
+                <Field label="Code postal"><Input value={d.cp} onChange={(e) => set('cp', e.target.value)} /></Field>
+                <Field label="Ville"><Input value={d.ville} onChange={(e) => set('ville', e.target.value)} /></Field>
+                <Field label="Pays"><Input value={d.pays} onChange={(e) => set('pays', e.target.value)} /></Field>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <label><span className={labelCls}>Téléphone standard</span><input value={d.tel} onChange={(e) => set('tel', e.target.value)} className={inputCls} /></label>
-                <label><span className={labelCls}>Email</span><input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" className={inputCls} /></label>
+                <Field label="Téléphone standard"><Input value={d.tel} onChange={(e) => set('tel', e.target.value)} /></Field>
+                <Field label="Email"><Input value={d.email} onChange={(e) => set('email', e.target.value)} type="email" /></Field>
               </div>
             </div>
           </section>
-          <div className="h-px bg-border-subtle" />
+          <Separator />
           <section>
             <Eyebrow>Commercial</Eyebrow>
-            <label><span className={labelCls}>Terme de paiement</span><input value={d.terme} onChange={(e) => set('terme', e.target.value)} placeholder="Ex. : 30 J" className={cn(inputCls, 'max-w-[200px]')} /></label>
+            <Field label="Terme de paiement"><Input value={d.terme} onChange={(e) => set('terme', e.target.value)} placeholder="Ex. : 30 J" className="max-w-[200px]" /></Field>
           </section>
           {isEdit && (
             <>
-              <div className="h-px bg-border-subtle" />
+              <Separator />
               <section>
                 <div className="flex items-center justify-between mb-[14px]">
                   <Eyebrow>Contacts rattachés</Eyebrow>
-                  <button onClick={() => onAddIndividu(contact.id)} className="inline-flex items-center gap-[6px] h-[30px] px-[10px] rounded-sm border border-dashed border-border-input bg-transparent font-medium text-xs leading-none font-sans text-ink3 cursor-pointer"><Icon name="plus" size={13} />Ajouter</button>
+                  <Button variant="ghost" size="xs" className="border border-dashed border-border-input" onClick={() => onAddIndividu(contact.id)}><Icon name="plus" size={13} />Ajouter</Button>
                 </div>
                 {rattaches.length === 0 ? (
                   <span className="font-normal text-[13px] leading-[1.4] font-sans text-ink3">Aucun contact individuel rattaché.</span>
@@ -219,22 +209,23 @@ function SocieteModal({ contact, onClose, onSave, individus, onAddIndividu, onEd
               </section>
             </>
           )}
-        </div>
-        <div className="px-6 py-4 border-t border-border-subtle bg-surface-sunken flex items-center">
+        </DialogBody>
+        <DialogFooter>
           {isEdit && (
-            <button onClick={() => { setActif(!actif); setD((x) => ({ ...x, actif: !actif })); }}
-              className={cn('h-[34px] px-[14px] rounded-sm cursor-pointer bg-transparent font-medium text-[13px] leading-none font-sans border', actif ? 'border-danger text-danger' : 'border-brand text-positive')}>
+            <Button variant={actif ? 'destructive' : 'outline'} size="sm"
+              className={!actif ? 'border-brand text-positive' : ''}
+              onClick={() => { setActif(!actif); setD((x) => ({ ...x, actif: !actif })); }}>
               {actif ? 'Désactiver' : 'Réactiver'}
-            </button>
+            </Button>
           )}
           <div className="flex-1" />
           <div className="flex gap-2">
-            <button onClick={onClose} className="h-[38px] px-4 rounded-md cursor-pointer bg-surface-card text-ink2 border border-border-input font-medium text-sm leading-none font-sans">Annuler</button>
-            <button onClick={() => { if (validate()) onSave({ ...d, actif }); }} className="inline-flex items-center gap-2 h-[38px] px-[18px] rounded-md cursor-pointer bg-brand text-on-brand border border-brand font-semibold text-sm leading-none font-sans"><Icon name="check" size={16} />Enregistrer</button>
+            <Button variant="outline" onClick={onClose}>Annuler</Button>
+            <Button onClick={() => { if (validate()) onSave({ ...d, actif }); }}><Icon name="check" size={16} />Enregistrer</Button>
           </div>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -286,9 +277,9 @@ export default function Contacts() {
             <h1 className="font-semibold text-[28px] leading-[1.1] font-sans text-ink tracking-[-0.015em]">Contacts</h1>
             <p className="font-normal text-[13.5px] leading-none font-sans text-ink3 mt-2">{contacts.length} sociétés · {individus.length} contacts individuels</p>
           </div>
-          <button onClick={() => setModal('add')} className="inline-flex items-center gap-2 h-[38px] px-4 rounded-md font-semibold text-sm leading-none font-sans cursor-pointer bg-brand text-on-brand border border-brand">
+          <Button onClick={() => setModal('add')}>
             <Icon name="plus" size={17} />Nouveau contact
-          </button>
+          </Button>
         </div>
         <div className="flex items-center gap-[10px] flex-wrap mb-4">
           <div className="flex items-center gap-[9px] h-[38px] px-3 flex-[1_1_280px] max-w-[360px] border border-border-input rounded-md bg-surface-card text-ink3">

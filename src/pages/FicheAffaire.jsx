@@ -3,7 +3,13 @@ import { useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import Icon from '../components/Icon';
 import Avatar from '../components/Avatar';
-import { cn } from '../lib/utils';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter, DialogTitle } from '@/components/ui/dialog';
+import { NativeSelect } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Field, Eyebrow } from '@/components/ui/field';
+import { cn } from '@/lib/utils';
 import { QAFFAIRE, QPHASES, QUSERS, QSECTIONS, USERS_DATA, eur0, eur2 } from '../data/constants';
 import { useRole } from '../data/roleContext';
 
@@ -35,10 +41,6 @@ function compute(hours, fact, st, dep, devis, users) {
   return { coutHeures, ca, cST, cDep, direct, fg, coutTotal, marge: ca - coutTotal, reste: devis != null ? devis - ca : null };
 }
 
-const inputCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-border-input';
-const labelCls = 'font-medium text-[13px] leading-none font-sans text-ink2 mb-[7px] block';
-const selectCls = 'h-[38px] w-full box-border px-3 rounded-md font-normal text-sm leading-none font-sans text-ink outline-none bg-surface-card border border-border-input appearance-none cursor-pointer';
-const smallInputCls = 'h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input';
 const smallLabelCls = 'font-medium text-[11px] leading-none font-sans text-ink3 uppercase tracking-[0.03em] mb-[5px]';
 const chevronSvg = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>\")";
 
@@ -46,43 +48,42 @@ function AffaireEditDialog({ affaire, onClose, onSave }) {
   const [d, setD] = useState({ ...affaire });
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }));
   return (
-    <div onClick={onClose} className="fixed inset-0 bg-black/[0.42] flex items-start justify-center pt-16 z-40">
-      <div onClick={(e) => e.stopPropagation()} className="w-[600px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden flex flex-col">
-        <div className="flex items-center gap-3 px-6 py-[18px] border-b border-border-subtle">
-          <h2 className="font-semibold text-lg leading-[1.2] font-sans text-ink flex-1">Modifier l'affaire</h2>
-          <span onClick={onClose} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={20} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
-        <div className="p-6 flex flex-col gap-[18px] max-h-[calc(100vh-240px)] overflow-y-auto">
-          <label><span className={labelCls}>Nom de l'affaire</span><input value={d.nom} onChange={(e) => set('nom', e.target.value)} className={inputCls} /></label>
-          <label><span className={labelCls}>Client</span><input value={d.client} onChange={(e) => set('client', e.target.value)} className={inputCls} /></label>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[600px]">
+        <DialogHeader onClose>
+          <DialogTitle>Modifier l'affaire</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="flex flex-col gap-[18px] max-h-[calc(100vh-240px)]">
+          <Field label="Nom de l'affaire"><Input value={d.nom} onChange={(e) => set('nom', e.target.value)} /></Field>
+          <Field label="Client"><Input value={d.client} onChange={(e) => set('client', e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-[18px]">
-            <label><span className={labelCls}>Statut</span><select value={d.statut} onChange={(e) => set('statut', e.target.value)} className={selectCls}>{['En cours', 'En attente', 'Terminée', 'Clôturée', 'Soldée'].map((s) => <option key={s}>{s}</option>)}</select></label>
-            <label><span className={labelCls}>Agence</span><select value={d.agence} onChange={(e) => set('agence', e.target.value)} className={selectCls}>{['Agence Lyon', 'Agence Villeurbanne', 'Agence Grenoble'].map((s) => <option key={s}>{s}</option>)}</select></label>
+            <Field label="Statut"><NativeSelect value={d.statut} onChange={(e) => set('statut', e.target.value)}>{['En cours', 'En attente', 'Terminée', 'Clôturée', 'Soldée'].map((s) => <option key={s}>{s}</option>)}</NativeSelect></Field>
+            <Field label="Agence"><NativeSelect value={d.agence} onChange={(e) => set('agence', e.target.value)}>{['Agence Lyon', 'Agence Villeurbanne', 'Agence Grenoble'].map((s) => <option key={s}>{s}</option>)}</NativeSelect></Field>
           </div>
           <div className="grid grid-cols-2 gap-[18px]">
-            <label><span className={labelCls}>Chargé d'affaires</span><input value={d.charge || ''} onChange={(e) => set('charge', e.target.value)} className={inputCls} /></label>
-            <label><span className={labelCls}>Avancement (%)</span><input value={d.avancement ?? ''} onChange={(e) => set('avancement', e.target.value.replace(/[^0-9]/g, '').slice(0, 3))} className={inputCls} /></label>
+            <Field label="Chargé d'affaires"><Input value={d.charge || ''} onChange={(e) => set('charge', e.target.value)} /></Field>
+            <Field label="Avancement (%)"><Input value={d.avancement ?? ''} onChange={(e) => set('avancement', e.target.value.replace(/[^0-9]/g, '').slice(0, 3))} /></Field>
           </div>
-          <div className="h-px bg-border-subtle" />
-          <div className="font-semibold text-[11px] leading-none font-sans tracking-[0.05em] uppercase text-eyebrow">Informations générales</div>
+          <Separator />
+          <Eyebrow>Informations générales</Eyebrow>
           <div className="grid grid-cols-2 gap-[18px]">
-            <label><span className={labelCls}>Date d'ouverture</span><input type="date" value={d.dateOuv || ''} onChange={(e) => set('dateOuv', e.target.value)} className={inputCls} /></label>
-            <label><span className={labelCls}>Fin d'études / Solde</span><input type="date" value={d.finEtudes || ''} onChange={(e) => set('finEtudes', e.target.value)} className={inputCls} /></label>
-            <label><span className={labelCls}>Type de bâtiment</span><input value={d.typeBat || ''} onChange={(e) => set('typeBat', e.target.value)} className={inputCls} /></label>
-            <label><span className={labelCls}>Architecte</span><input value={d.architecte || ''} onChange={(e) => set('architecte', e.target.value)} className={inputCls} /></label>
+            <Field label="Date d'ouverture"><Input type="date" value={d.dateOuv || ''} onChange={(e) => set('dateOuv', e.target.value)} /></Field>
+            <Field label="Fin d'études / Solde"><Input type="date" value={d.finEtudes || ''} onChange={(e) => set('finEtudes', e.target.value)} /></Field>
+            <Field label="Type de bâtiment"><Input value={d.typeBat || ''} onChange={(e) => set('typeBat', e.target.value)} /></Field>
+            <Field label="Architecte"><Input value={d.architecte || ''} onChange={(e) => set('architecte', e.target.value)} /></Field>
           </div>
-          <label><span className={labelCls}>Description</span><textarea value={d.description || ''} onChange={(e) => set('description', e.target.value)} rows={3} className="w-full box-border px-3 py-[10px] rounded-md font-normal text-sm leading-[1.5] font-sans text-ink outline-none bg-surface-card border border-border-input resize-y" /></label>
+          <Field label="Description"><textarea value={d.description || ''} onChange={(e) => set('description', e.target.value)} rows={3} className="w-full box-border px-3 py-[10px] rounded-md font-normal text-sm leading-[1.5] font-sans text-ink outline-none bg-surface-card border border-border-input resize-y" /></Field>
           <div className="flex items-center gap-[10px] px-[13px] py-[10px] rounded-md bg-zinc-100">
             <Icon name="shield" size={14} className="text-ink3" />
             <span className="font-normal text-[12.5px] leading-[1.4] font-sans text-ink3">Type de mission : <strong>{d.type}</strong> — verrouillé car des saisies existent.</span>
           </div>
-        </div>
-        <div className="flex justify-end gap-3 px-6 py-4 border-t border-border-subtle bg-surface-sunken">
-          <button onClick={onClose} className="h-[38px] px-4 rounded-md cursor-pointer bg-surface-card text-ink2 border border-border-input font-medium text-sm leading-none font-sans">Annuler</button>
-          <button onClick={() => onSave(d)} className="inline-flex items-center gap-2 h-[38px] px-[18px] rounded-md cursor-pointer bg-brand text-on-brand border border-brand font-semibold text-sm leading-none font-sans"><Icon name="check" size={16} />Enregistrer</button>
-        </div>
-      </div>
-    </div>
+        </DialogBody>
+        <DialogFooter className="justify-end gap-3">
+          <Button variant="outline" onClick={onClose}>Annuler</Button>
+          <Button onClick={() => onSave(d)}><Icon name="check" size={16} />Enregistrer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -171,12 +172,11 @@ function TempsBudgetBar({ hours, users }) {
 function AddCollabModal({ onAdd, onClose, existing }) {
   const available = USERS_DATA.filter((u) => u.actif && !existing.some((e) => e.nom === `${u.prenom[0]}. ${u.nom}`));
   return (
-    <div onClick={onClose} className="fixed inset-0 bg-black/[0.42] flex items-start justify-center pt-20 z-40">
-      <div onClick={(e) => e.stopPropagation()} className="w-[420px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden">
-        <div className="flex items-center px-[22px] py-4 border-b border-border-subtle">
-          <h3 className="font-semibold text-base leading-[1.2] font-sans text-ink flex-1">Affecter un collaborateur</h3>
-          <span onClick={onClose} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="w-[420px]">
+        <DialogHeader onClose>
+          <DialogTitle className="text-base">Affecter un collaborateur</DialogTitle>
+        </DialogHeader>
         <div className="px-[22px] py-[14px] flex flex-col gap-[6px] max-h-[300px] overflow-y-auto">
           {available.length === 0 && <span className="font-normal text-[13px] leading-[1.4] font-sans text-ink3 py-3">Tous les collaborateurs actifs sont déjà affectés.</span>}
           {available.map((u) => (
@@ -188,8 +188,8 @@ function AddCollabModal({ onAdd, onClose, existing }) {
             </button>
           ))}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -213,7 +213,7 @@ function TempsGrid({ hours, setHours, overrides, setOverrides, profile, users, o
           <Icon name="shield" size={12} />{isUser ? 'Vue Utilisateur — votre ligne uniquement' : profile === 'superadmin' ? 'Vue Super administrateur' : 'Vue Administrateur — toutes les lignes'}
         </span>
         {profile !== 'user' && (
-          <button onClick={() => setAddModal(true)} className="inline-flex items-center gap-[6px] h-[30px] px-[11px] rounded-sm border border-dashed border-border-input bg-transparent font-medium text-xs leading-none font-sans text-ink3 cursor-pointer"><Icon name="plus" size={13} />Affecter un collaborateur</button>
+          <Button variant="ghost" size="xs" className="border border-dashed border-border-input" onClick={() => setAddModal(true)}><Icon name="plus" size={13} />Affecter un collaborateur</Button>
         )}
       </div>
       <div className="bg-surface-card border border-border-default rounded-lg shadow-sm overflow-hidden">
@@ -287,7 +287,7 @@ function LivePhases({ toast }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-[10px] flex-wrap">
         <span className="font-normal text-[12.5px] leading-[1.4] font-sans text-ink3 flex-1">Renommez, changez le statut et affectez des collaborateurs. Une phase avec des temps saisis ne peut pas être supprimée.</span>
-        <button onClick={add} className="inline-flex items-center gap-[7px] h-[34px] px-[13px] rounded-md cursor-pointer bg-surface-card text-ink border border-border-input font-medium text-[13px] leading-none font-sans"><Icon name="plus" size={15} />Ajouter une phase</button>
+        <Button variant="outline" size="sm" onClick={add}><Icon name="plus" size={15} />Ajouter une phase</Button>
       </div>
       <div className="bg-surface-card border border-border-default rounded-lg shadow-sm overflow-hidden">
         <div className="items-center gap-[14px] px-[18px] py-[11px] bg-surface-sunken border-b border-border-subtle" style={{ display: 'grid', gridTemplateColumns: PCOLS }}>
@@ -347,26 +347,25 @@ function ModalForm({ title, fields, initial, onSave, onCancel }) {
   const [d, setD] = useState(initial || {});
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }));
   return (
-    <div onClick={onCancel} className="fixed inset-0 bg-black/[0.42] flex items-start justify-center pt-20 z-40">
-      <div onClick={(e) => e.stopPropagation()} className="w-[520px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden">
-        <div className="flex items-center px-[22px] py-4 border-b border-border-subtle">
-          <h3 className="font-semibold text-base leading-[1.2] font-sans text-ink flex-1">{title}</h3>
-          <span onClick={onCancel} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
+    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+      <DialogContent className="w-[520px]">
+        <DialogHeader onClose>
+          <DialogTitle className="text-base">{title}</DialogTitle>
+        </DialogHeader>
         <div className="px-[22px] py-[18px] grid grid-cols-2 gap-[14px]">
           {fields.map((f) => (
             <label key={f.k} className={cn('flex flex-col', f.wide && 'col-span-2')}>
               <span className={smallLabelCls}>{f.label}</span>
-              <input value={d[f.k] || ''} onChange={(e) => set(f.k, e.target.value)} type={f.type || 'text'} placeholder={f.ph || ''} className={smallInputCls} />
+              <Input value={d[f.k] || ''} onChange={(e) => set(f.k, e.target.value)} type={f.type || 'text'} placeholder={f.ph || ''} className="h-9 text-[13px]" />
             </label>
           ))}
         </div>
-        <div className="flex justify-end gap-2 px-[22px] py-[14px] border-t border-border-subtle bg-surface-sunken">
-          <button onClick={onCancel} className="h-9 px-[14px] rounded-sm border border-border-input bg-surface-card font-medium text-[13px] leading-none font-sans text-ink2 cursor-pointer">Annuler</button>
-          <button onClick={() => onSave(d)} className="h-9 px-[14px] rounded-sm border border-brand bg-brand font-semibold text-[13px] leading-none font-sans text-white cursor-pointer">Enregistrer</button>
-        </div>
-      </div>
-    </div>
+        <DialogFooter className="justify-end">
+          <Button variant="outline" size="sm" onClick={onCancel}>Annuler</Button>
+          <Button size="sm" onClick={() => onSave(d)}>Enregistrer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -394,7 +393,7 @@ function LiveFactTable({ title, icon, cols, items, setItems, fields, renderRow, 
             <Icon name={icon} size={18} className="text-ink2" />
             <h3 className="font-semibold text-[15px] leading-[1.2] font-sans text-ink">{title}</h3>
           </div>
-          <button onClick={() => setModal('add')} className="inline-flex items-center gap-[6px] h-8 px-3 rounded-sm border border-border-input bg-surface-card font-medium text-[13px] leading-none font-sans text-ink2 cursor-pointer"><Icon name="plus" size={14} />Ajouter</button>
+          <Button variant="outline" size="xs" onClick={() => setModal('add')}><Icon name="plus" size={14} />Ajouter</Button>
         </div>
         <div className="gap-3 px-5 py-[9px] border-b border-border-subtle" style={{ display: 'grid', gridTemplateColumns: cols.tmpl }}>
           {cols.head.map((h, i) => <span key={i} className={cn('font-medium text-[12.5px] leading-none font-sans text-ink3', i >= cols.numFrom && i < cols.head.length ? 'text-right' : 'text-left')}>{h}</span>)}
@@ -438,26 +437,25 @@ function FactureClientModal({ initial, onSave, onCancel, affaireClient, isEdit }
   const tvaNum = parseInt(d.tva) || 0;
   const ttc = htNum + htNum * tvaNum / 100;
   return (
-    <div onClick={onCancel} className="fixed inset-0 bg-black/[0.42] flex items-center justify-center p-10 z-40">
-      <div onClick={(e) => e.stopPropagation()} className="w-[640px] max-w-[92%] bg-surface-card rounded-lg shadow-overlay overflow-hidden flex flex-col max-h-[calc(100vh-100px)]">
-        <div className="flex items-center px-[22px] py-4 border-b border-border-subtle">
-          <h3 className="font-semibold text-base leading-[1.2] font-sans text-ink flex-1">{isEdit ? 'Modifier la facture' : 'Nouvelle facture client'}</h3>
-          <span onClick={onCancel} className="inline-flex text-ink3 cursor-pointer"><Icon name="plus" size={18} style={{ transform: 'rotate(45deg)' }} /></span>
-        </div>
-        <div className="px-[22px] py-[18px] overflow-y-auto flex flex-col gap-[14px]">
+    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+      <DialogContent className="w-[640px] max-h-[calc(100vh-100px)]">
+        <DialogHeader onClose>
+          <DialogTitle className="text-base">{isEdit ? 'Modifier la facture' : 'Nouvelle facture client'}</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="px-[22px] py-[18px] flex flex-col gap-[14px]">
           <div className="grid gap-[14px]" style={{ gridTemplateColumns: '1fr 2fr' }}>
-            <label className="flex flex-col"><span className={smallLabelCls}>N° facture *</span><input value={d.num} onChange={(e) => set('num', e.target.value)} placeholder="F-2026-…" className={smallInputCls} /></label>
-            <label className="flex flex-col"><span className={smallLabelCls}>Libellé *</span><input value={d.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder="Objet de la facture" className={smallInputCls} /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>N° facture *</span><input value={d.num} onChange={(e) => set('num', e.target.value)} placeholder="F-2026-…" className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>Libellé *</span><input value={d.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder="Objet de la facture" className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
           </div>
           <div className="grid grid-cols-3 gap-[14px]">
-            <label className="flex flex-col"><span className={smallLabelCls}>Client *</span><input value={d.client} onChange={(e) => set('client', e.target.value)} className={smallInputCls} /></label>
-            <label className="flex flex-col"><span className={smallLabelCls}>Date de facture *</span><input type="date" value={d.date} onChange={(e) => set('date', e.target.value)} className={smallInputCls} /></label>
-            <label className="flex flex-col"><span className={smallLabelCls}>Date d'échéance</span><input type="date" value={d.echeance || ''} onChange={(e) => set('echeance', e.target.value)} className={smallInputCls} /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>Client *</span><input value={d.client} onChange={(e) => set('client', e.target.value)} className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>Date de facture *</span><input type="date" value={d.date} onChange={(e) => set('date', e.target.value)} className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>Date d'échéance</span><input type="date" value={d.echeance || ''} onChange={(e) => set('echeance', e.target.value)} className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
           </div>
           <div className="h-px bg-border-subtle" />
           <div className="grid grid-cols-3 gap-[14px]">
-            <label className="flex flex-col"><span className={smallLabelCls}>Montant HT * (€)</span><input value={d.ht} onChange={(e) => set('ht', e.target.value)} placeholder="0,00" className={smallInputCls} /></label>
-            <label className="flex flex-col"><span className={smallLabelCls}>Taux TVA * (%)</span><input value={d.tva} onChange={(e) => set('tva', e.target.value)} placeholder="20" className={smallInputCls} /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>Montant HT * (€)</span><input value={d.ht} onChange={(e) => set('ht', e.target.value)} placeholder="0,00" className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
+            <label className="flex flex-col"><span className={smallLabelCls}>Taux TVA * (%)</span><input value={d.tva} onChange={(e) => set('tva', e.target.value)} placeholder="20" className="h-9 w-full box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" /></label>
             <div className="flex flex-col">
               <span className={smallLabelCls}>TTC (calculé)</span>
               <span className="num h-9 flex items-center px-[10px] rounded-sm bg-zinc-100 font-semibold text-[13px] leading-none font-sans text-ink">{eur2(ttc)}</span>
@@ -474,17 +472,17 @@ function FactureClientModal({ initial, onSave, onCancel, affaireClient, isEdit }
             {d.pd && (
               <label className="flex items-center gap-2">
                 <span className="font-medium text-xs leading-none font-sans text-ink3">HT paiement direct (€)</span>
-                <input value={d.htPd || ''} onChange={(e) => set('htPd', e.target.value)} placeholder="0,00" className={cn(smallInputCls, 'w-[110px]')} />
+                <input value={d.htPd || ''} onChange={(e) => set('htPd', e.target.value)} placeholder="0,00" className="h-9 w-[110px] box-border px-[10px] rounded-sm font-normal text-[13px] leading-none font-sans text-ink outline-none bg-surface-card border border-border-input" />
               </label>
             )}
           </div>
-        </div>
-        <div className="flex justify-end gap-2 px-[22px] py-[14px] border-t border-border-subtle bg-surface-sunken">
-          <button onClick={onCancel} className="h-9 px-[14px] rounded-sm border border-border-input bg-surface-card font-medium text-[13px] leading-none font-sans text-ink2 cursor-pointer">Annuler</button>
-          <button onClick={() => onSave({ ...d, ht: htNum, tva: parseInt(d.tva) || 20, htPd: parseFloat(String(d.htPd).replace(',', '.').replace(/[^0-9.-]/g, '')) || 0 })} className="h-9 px-4 rounded-sm border border-brand bg-brand font-semibold text-[13px] leading-none font-sans text-white cursor-pointer"><Icon name="check" size={15} style={{ marginRight: 4 }} />Enregistrer</button>
-        </div>
-      </div>
-    </div>
+        </DialogBody>
+        <DialogFooter className="justify-end">
+          <Button variant="outline" size="sm" onClick={onCancel}>Annuler</Button>
+          <Button size="sm" onClick={() => onSave({ ...d, ht: htNum, tva: parseInt(d.tva) || 20, htPd: parseFloat(String(d.htPd).replace(',', '.').replace(/[^0-9.-]/g, '')) || 0 })}><Icon name="check" size={15} />Enregistrer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -732,12 +730,12 @@ export default function FicheAffaire() {
           <h1 className="font-semibold text-[27px] leading-[1.18] font-sans text-ink tracking-[-0.015em]">{affaire.nom}</h1>
           <p className="font-normal text-sm leading-none font-sans text-ink3 mt-[7px]">{affaire.id} · Client : {affaire.client} · Chargé : {affaire.charge}</p>
         </div>
-        <button onClick={() => setEditOpen(true)} className="inline-flex items-center gap-2 h-[38px] px-[14px] rounded-md font-medium text-sm leading-none font-sans cursor-pointer bg-surface-card text-ink border border-border-input">
+        <Button variant="outline" onClick={() => setEditOpen(true)}>
           <Icon name="pencil" size={16} />Modifier
-        </button>
-        <button onClick={() => fire('Export PDF — action de démonstration')} className="inline-flex items-center gap-2 h-[38px] px-4 rounded-md font-semibold text-sm leading-none font-sans cursor-pointer bg-brand text-on-brand border border-brand">
+        </Button>
+        <Button onClick={() => fire('Export PDF — action de démonstration')}>
           <Icon name="printer" size={16} />Éditer PDF
-        </button>
+        </Button>
       </div>
       <div className="mt-5"><ExpKpis values={kpiValues} /></div>
       <div className="h-5" />

@@ -2,16 +2,19 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import Icon from '../components/Icon';
-import { cn } from '../lib/utils';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { FilterSelect } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { AFFAIRES_DATA, CAT_COLORS } from '../data/constants';
 import CreationDialog from './CreationDialog';
 
 function StatusPill({ statut }) {
   const map = { 'En cours': 'var(--text-muted)', 'En attente': '#fb923c', 'Clôturée': 'var(--text-muted)' };
   return (
-    <span className="inline-flex items-center gap-[6px] px-[9px] py-[2px] rounded-full border border-border-default bg-surface-card font-medium text-[11.5px] leading-none font-sans text-ink2 whitespace-nowrap">
+    <Badge variant="default" className="gap-[6px]">
       <span className="w-[6px] h-[6px] rounded-full" style={{ background: map[statut] || 'var(--text-muted)' }} />{statut}
-    </span>
+    </Badge>
   );
 }
 
@@ -24,22 +27,6 @@ function Money({ v, kind }) {
     <span className={cn('num text-right leading-none font-sans whitespace-nowrap tabular-nums', kind === 'marge' ? 'font-semibold text-[13.5px]' : 'font-medium text-[13.5px]', colorCls)}>
       {neg && kind === 'marge' && <span className="mr-[3px]">▼</span>}{disp}
     </span>
-  );
-}
-
-function FilterSelect({ label, value, onChange, options }) {
-  const on = !!value;
-  const chevronSvg = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>\")";
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value)}
-      className={cn(
-        'appearance-none h-9 pl-3 pr-[30px] rounded-md border font-medium text-[13px] leading-none font-sans cursor-pointer outline-none bg-no-repeat',
-        on ? 'border-brand bg-brand-soft text-positive' : 'border-border-input bg-surface-card text-ink2',
-      )}
-      style={{ backgroundImage: chevronSvg, backgroundPosition: 'right 10px center' }}>
-      <option value="">{label}</option>
-      {options.map((o) => <option key={o} value={o}>{o}</option>)}
-    </select>
   );
 }
 
@@ -105,9 +92,9 @@ export default function ListeAffaires() {
             </div>
             <p className="font-normal text-[13.5px] leading-none font-sans text-ink3 mt-2">Périmètre : Agence Lyon · pilotage quotidien</p>
           </div>
-          <button onClick={() => setDialogOpen(true)} className="inline-flex items-center gap-2 h-[38px] px-4 rounded-md font-semibold text-sm leading-none font-sans cursor-pointer bg-brand text-on-brand border border-brand whitespace-nowrap flex-none">
+          <Button onClick={() => setDialogOpen(true)} className="flex-none">
             <Icon name="plus" size={17} />Nouvelle affaire
-          </button>
+          </Button>
         </div>
 
         <div className={cn('flex items-center gap-[10px] flex-wrap', active.length ? 'mb-3' : 'mb-4')}>
@@ -125,10 +112,10 @@ export default function ListeAffaires() {
         {active.length > 0 && (
           <div className="flex items-center gap-[9px] mb-4 flex-wrap">
             {active.map((a, i) => (
-              <span key={i} className="inline-flex items-center gap-[5px] h-[26px] pl-[11px] pr-1 rounded-full bg-brand-soft text-positive font-semibold text-xs leading-none font-sans">
+              <Badge key={i} variant="brand" className="gap-[5px] h-[26px] pl-[11px] pr-1 font-semibold text-xs">
                 {a.l}
                 <span onClick={a.clear} className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full cursor-pointer"><Icon name="plus" size={12} style={{ transform: 'rotate(45deg)' }} /></span>
-              </span>
+              </Badge>
             ))}
             <span onClick={resetAll} className="font-medium text-[12.5px] leading-none font-sans text-ink3 cursor-pointer">Tout effacer</span>
           </div>
@@ -143,8 +130,8 @@ export default function ListeAffaires() {
               <span className="inline-flex text-ink3"><Icon name={active.length ? 'search' : 'folder-kanban'} size={26} /></span>
               <span className="font-medium text-sm leading-[1.4] font-sans text-ink text-center">{active.length ? 'Aucune affaire ne correspond à votre recherche.' : 'Aucune affaire dans ce périmètre pour le moment.'}</span>
               {active.length
-                ? <button onClick={resetAll} className="h-[34px] px-[14px] rounded-md cursor-pointer bg-surface-card text-ink border border-border-input font-medium text-[13px] leading-none font-sans">Réinitialiser les filtres</button>
-                : <button onClick={() => setDialogOpen(true)} className="inline-flex items-center gap-[7px] h-9 px-[14px] rounded-md cursor-pointer bg-brand text-on-brand border border-brand font-semibold text-[13px] leading-none font-sans"><Icon name="plus" size={15} />Créer une affaire</button>}
+                ? <Button variant="outline" size="sm" onClick={resetAll}>Réinitialiser les filtres</Button>
+                : <Button size="sm" onClick={() => setDialogOpen(true)}><Icon name="plus" size={15} />Créer une affaire</Button>}
             </div>
           )}
           <div className="flex items-center justify-between px-[18px] py-3 border-t border-border-subtle bg-surface-sunken">

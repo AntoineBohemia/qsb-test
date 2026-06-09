@@ -2,7 +2,10 @@ import { useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import Icon from '../components/Icon';
 import Avatar from '../components/Avatar';
-import { cn } from '../lib/utils';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { FilterSelect } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import { USERS_DATA } from '../data/constants';
 import FicheUtilisateurDialog from './FicheUtilisateurDialog';
 
@@ -10,25 +13,9 @@ const UCOLS = 'minmax(190px,1.5fr) minmax(190px,1.7fr) 128px 168px 110px 104px 3
 
 function UStatus({ actif }) {
   return (
-    <span className="inline-flex items-center gap-[6px] px-[9px] py-[2px] rounded-full border border-border-default bg-surface-card font-medium text-[11.5px] leading-none font-sans text-ink2 whitespace-nowrap">
+    <Badge variant="default" className="gap-[6px]">
       <span className={cn('w-[6px] h-[6px] rounded-full', actif ? 'bg-brand' : 'bg-ink3')} />{actif ? 'Actif' : 'Inactif'}
-    </span>
-  );
-}
-
-function FilterSelect({ label, value, onChange, options }) {
-  const on = !!value;
-  const chevronSvg = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>\")";
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value)}
-      className={cn(
-        'appearance-none h-9 pl-3 pr-[30px] rounded-md border font-medium text-[13px] leading-none font-sans cursor-pointer outline-none bg-no-repeat',
-        on ? 'border-brand bg-brand-soft text-positive' : 'border-border-input bg-surface-card text-ink2',
-      )}
-      style={{ backgroundImage: chevronSvg, backgroundPosition: 'right 10px center' }}>
-      <option value="">{label}</option>
-      {options.map((o) => <option key={o} value={o}>{o}</option>)}
-    </select>
+    </Badge>
   );
 }
 
@@ -62,9 +49,9 @@ export default function ListeUtilisateurs() {
             <h1 className="font-semibold text-[28px] leading-[1.1] font-sans text-ink tracking-[-0.015em]">Collaborateurs</h1>
             <p className="font-normal text-[13.5px] leading-none font-sans text-ink3 mt-2">{USERS_DATA.length} utilisateurs</p>
           </div>
-          <button onClick={() => { setEditUser(null); setDialogOpen(true); }} className="inline-flex items-center gap-2 h-[38px] px-4 rounded-md font-semibold text-sm leading-none font-sans cursor-pointer bg-brand text-on-brand border border-brand">
+          <Button onClick={() => { setEditUser(null); setDialogOpen(true); }}>
             <Icon name="plus" size={17} />Créer un utilisateur
-          </button>
+          </Button>
         </div>
         <div className="flex items-center gap-[10px] flex-wrap mb-4">
           <div className="flex items-center gap-[9px] h-[38px] px-3 flex-[1_1_280px] max-w-[360px] border border-border-input rounded-md bg-surface-card text-ink3">

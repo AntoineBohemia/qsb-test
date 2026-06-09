@@ -8,9 +8,36 @@
 @import "./styles/tokens/elevation.css";
 @import "./styles/tokens/base.css";
 
+/* ================================================================
+   shadcn/ui semantic CSS variables
+   Maps our design tokens to the variable names shadcn expects.
+   ================================================================ */
+:root {
+  --background: var(--surface-card);
+  --foreground: var(--text-primary);
+  --card: var(--surface-card);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-card);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--text-secondary);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--text-primary);
+  --destructive: #d64a40;
+  --destructive-foreground: #ffffff;
+  --border: var(--border-default);
+  --input: var(--border-input);
+  --ring: var(--brand);
+  --radius: 8px;
+}
+
 /* Map our CSS tokens into the Tailwind 4 theme */
 @theme {
-  /* Colors */
+  /* Colors — QSB custom tokens */
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-soft: var(--brand-soft-bg);
@@ -41,6 +68,27 @@
 
   --color-sidebar: var(--surface-sidebar);
   --color-sidebar-active: var(--surface-sidebar-active);
+
+  /* Colors — shadcn semantic (so Tailwind classes like bg-primary work) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-shadcn: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
   /* Radii */
   --radius-xs: 4px;
